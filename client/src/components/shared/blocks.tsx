@@ -1,4 +1,4 @@
-import { Calendar, Crown, Hospital, MapPin, Phone, User as UserIcon } from 'lucide-react';
+import { Calendar, Hospital, MapPin, Phone, User as UserIcon } from 'lucide-react';
 import { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Badge, BloodBadge, Card } from '@/components/ui/primitives';
@@ -42,19 +42,16 @@ export function RequirementCard({ r, loggedIn, footer }: { r: Requirement; logge
 
 export interface LbEntry { rank: number; name: string; bloodGroup: string | null; city: string | null; points: number; donations: number; isMe?: boolean }
 
-const medal = ['bg-amber-100 text-amber-700', 'bg-slate-100 text-slate-600', 'bg-orange-100 text-orange-700'];
-
 export function Podium({ entries }: { entries: LbEntry[] }) {
   if (!entries.length) return null;
   return (
     <div className="grid gap-4 sm:grid-cols-3">
       {entries.slice(0, 3).map((e, i) => (
-        <Card key={e.rank} className={cn('p-5 text-center', i === 0 && 'border-amber-300 sm:-translate-y-2')}>
-          <div className={cn('mx-auto grid h-12 w-12 place-items-center rounded-full', medal[i])}><Crown className="h-6 w-6" aria-hidden /></div>
-          <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">#{e.rank}</p>
-          <p className="truncate text-lg font-bold">{e.name}</p>
+        <Card key={e.rank} className={cn('border-t-2 p-6', i === 0 ? 'border-t-primary' : 'border-t-ink')}>
+          <p className="label">Rank {e.rank}</p>
+          <p className="mt-3 truncate font-display text-2xl">{e.name}</p>
           <p className="text-sm text-muted-foreground">{[e.bloodGroup, e.city].filter(Boolean).join(' · ') || 'Private profile'}</p>
-          <p className="mt-2 text-2xl font-extrabold text-primary">{e.points.toLocaleString()}<span className="ml-1 text-xs font-medium text-muted-foreground">pts</span></p>
+          <p className="mt-5 font-display text-4xl tabular-nums text-primary">{e.points.toLocaleString()}<span className="ml-1.5 font-sans text-xs text-muted-foreground">pts</span></p>
           <p className="text-xs text-muted-foreground">{e.donations} verified donation{e.donations === 1 ? '' : 's'}</p>
         </Card>
       ))}
@@ -82,7 +79,7 @@ export function LeaderboardList({ entries, startRank }: { entries: LbEntry[]; st
 
 export function FaqList({ limit }: { limit?: number }) {
   return (
-    <div className="divide-y rounded-xl border bg-white">
+    <div className="card divide-y">
       {FAQS.slice(0, limit).map((f) => (
         <details key={f.q} className="group p-5">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold">
@@ -97,9 +94,8 @@ export function FaqList({ limit }: { limit?: number }) {
 
 export function PageHero({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
-    <div className="relative overflow-hidden border-b bg-gradient-to-b from-accent to-background">
-      <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-primary/10 blur-3xl" aria-hidden />
-      <div className="container relative pb-10 pt-28 md:pb-16 md:pt-40">
+    <div className="border-b">
+      <div className="container pb-6 pt-24 md:pb-8">
         <span className="eyebrow">LifeDrop</span>
         <h1 className="h-section">{title}</h1>
         {subtitle && <p className="mt-3 max-w-2xl text-muted-foreground">{subtitle}</p>}

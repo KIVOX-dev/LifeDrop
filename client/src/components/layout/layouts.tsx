@@ -9,8 +9,8 @@ import { Role, useAuth } from '@/store/auth';
 
 export function Logo({ className, light }: { className?: string; light?: boolean }) {
   return (
-    <span className={cn('inline-flex items-center gap-2.5 font-display text-[1.35rem] font-semibold tracking-tight', light ? 'text-white' : 'text-ink', className)}>
-      <span className={cn('grid h-8 w-8 place-items-center rounded-full shadow-[inset_0_1px_0_rgba(255,255,255,.3)]', light ? 'bg-white text-primary' : 'bg-primary text-white')}><Droplet className="h-4 w-4 fill-current" aria-hidden /></span>
+    <span className={cn('inline-flex items-center gap-2.5 font-display text-[1.35rem]', light ? 'text-cream' : 'text-ink', className)}>
+      <span className={cn('grid h-8 w-8 place-items-center rounded-sm', light ? 'bg-cream text-primary' : 'bg-primary text-cream')}><Droplet className="h-4 w-4 fill-current" aria-hidden /></span>
       LifeDrop
     </span>
   );
@@ -34,7 +34,7 @@ const desktopLinks = publicLinks.filter(([to]) => ['/about', '/how-it-works', '/
 
 /** Hamburger whose bars rotate into a perfect X. */
 function Burger({ open }: { open: boolean }) {
-  const bar = 'absolute left-0 h-[1.5px] w-full rounded-full bg-current transition-transform duration-700 ease-fluid';
+  const bar = 'absolute left-0 h-[1.5px] w-full bg-current transition-transform duration-300';
   return (
     <span className="relative block h-3 w-5" aria-hidden>
       <span className={cn(bar, 'top-0', open && 'translate-y-[5.25px] rotate-45')} />
@@ -50,48 +50,44 @@ export function PublicLayout() {
   useEffect(() => { setOpen(false); window.scrollTo(0, 0); }, [loc.pathname]);
   useEffect(() => { document.body.style.overflow = open ? 'hidden' : ''; return () => { document.body.style.overflow = ''; }; }, [open]);
   const dash = isAdmin ? '/admin' : '/dashboard';
-  const link = ({ isActive }: { isActive: boolean }) => cn('rounded-full px-4 py-2 text-[13px] font-medium transition-colors duration-500 ease-fluid hover:bg-black/5', isActive ? 'bg-ink text-white hover:bg-ink' : 'text-ink/70');
+  const link = ({ isActive }: { isActive: boolean }) => cn('flex h-9 items-center rounded-full px-4 text-sm font-medium transition-colors duration-200', isActive ? 'bg-accent text-primary' : 'text-ink/70 hover:bg-accent/60 hover:text-ink');
 
   return (
     <div className="flex min-h-screen flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[70] focus:rounded-full focus:bg-white focus:px-4 focus:py-2">Skip to content</a>
 
-      {/* floating glass island, detached from the top edge */}
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex justify-center px-3 pt-3 sm:pt-5">
-        <div className="pointer-events-auto flex w-full max-w-5xl items-center justify-between gap-2 rounded-full bg-white/75 py-1.5 pl-4 pr-1.5 shadow-[0_20px_50px_-24px_rgba(60,20,25,.35)] ring-1 ring-black/[0.06] backdrop-blur-xl sm:pl-5">
-          <Link to="/" aria-label="LifeDrop home" className="relative z-[2]"><Logo className="text-xl" /></Link>
-          <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main">
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3">
+        <div className="pointer-events-auto mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 rounded-full border bg-white/90 pl-5 pr-2 shadow-card backdrop-blur-xl">
+          <Link to="/" aria-label="LifeDrop home"><Logo /></Link>
+          <nav className="hidden h-full items-center gap-1 lg:flex" aria-label="Main">
             {desktopLinks.map(([to, label]) => <NavLink key={to} to={to} className={link}>{label}</NavLink>)}
           </nav>
-          <div className="relative z-[2] flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5">
             {user ? (
-              <Link to={dash} className="hidden h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-white transition-[transform,background-color] duration-500 ease-fluid hover:bg-primary-dark active:scale-[0.97] sm:inline-flex">Dashboard</Link>
+              <Link to={dash} className="hidden h-10 items-center rounded-full bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-dark sm:inline-flex">Dashboard</Link>
             ) : (
               <>
-                <Link to="/login" className="hidden h-11 items-center rounded-full px-4 text-sm font-semibold text-ink/80 hover:bg-black/5 sm:inline-flex">Log in</Link>
-                <Link to="/register" className="hidden h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,.28)] transition-[transform,background-color] duration-500 ease-fluid hover:bg-primary-dark active:scale-[0.97] sm:inline-flex">Become a donor</Link>
+                <Link to="/login" className="hidden h-10 items-center rounded-full px-4 text-sm font-semibold text-ink/80 hover:bg-accent sm:inline-flex">Log in</Link>
+                <Link to="/register" className="hidden h-10 items-center rounded-full bg-[linear-gradient(135deg,#A3132B,#DB2F25_60%,#F2711C)] px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90 sm:inline-flex">Become a donor</Link>
               </>
             )}
-            <button className="grid h-11 w-11 place-items-center rounded-full bg-ink text-white transition-transform duration-500 ease-fluid active:scale-95 lg:hidden" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen((o) => !o)}><Burger open={open} /></button>
+            <button className="grid h-10 w-10 place-items-center rounded-full bg-accent text-primary lg:hidden" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen((o) => !o)}><Burger open={open} /></button>
           </div>
         </div>
       </header>
 
-      {/* expanding fullscreen menu with staggered link reveal */}
-      <div className={cn('fixed inset-0 z-30 bg-cream/90 backdrop-blur-2xl transition-[opacity,visibility] duration-700 ease-fluid lg:hidden', open ? 'visible opacity-100' : 'invisible opacity-0')} aria-hidden={!open}>
-        <nav className="flex h-full flex-col justify-center gap-1 px-8 pb-10 pt-24" aria-label="Mobile">
-          {publicLinks.map(([to, label], i) => (
-            <div key={to} className="overflow-hidden">
-              <NavLink to={to} end={to === '/'} tabIndex={open ? 0 : -1} style={{ transitionDelay: open ? `${120 + i * 55}ms` : '0ms' }}
-                className={({ isActive }) => cn('block font-display text-4xl font-medium transition-[transform,opacity] duration-700 ease-fluid', open ? 'translate-y-0 opacity-100' : 'translate-y-12 opacity-0', isActive ? 'text-primary' : 'text-ink')}>
-                {label}
-              </NavLink>
-            </div>
+      {/* mobile menu */}
+      <div className={cn('fixed inset-x-0 bottom-0 top-[4.75rem] z-30 overflow-y-auto bg-background transition-[opacity,visibility] duration-300 lg:hidden', open ? 'visible opacity-100' : 'invisible opacity-0')} aria-hidden={!open}>
+        <nav className="container flex flex-col py-4" aria-label="Mobile">
+          {publicLinks.map(([to, label]) => (
+            <NavLink key={to} to={to} end={to === '/'} tabIndex={open ? 0 : -1} className={({ isActive }) => cn('border-b py-4 font-display text-3xl', isActive ? 'text-primary' : 'text-ink')}>
+              {label}
+            </NavLink>
           ))}
-          <div className={cn('mt-8 flex gap-3 transition-[transform,opacity] delay-500 duration-700 ease-fluid', open ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0')}>
-            {user ? <Link tabIndex={open ? 0 : -1} to={dash} className="inline-flex h-12 flex-1 items-center justify-center rounded-full bg-primary font-semibold text-white">Dashboard</Link> : (<>
-              <Link tabIndex={open ? 0 : -1} to="/login" className="inline-flex h-12 flex-1 items-center justify-center rounded-full bg-white font-semibold ring-1 ring-black/10">Log in</Link>
-              <Link tabIndex={open ? 0 : -1} to="/register" className="inline-flex h-12 flex-1 items-center justify-center rounded-full bg-primary font-semibold text-white">Register</Link>
+          <div className="mt-8 flex gap-3">
+            {user ? <Link tabIndex={open ? 0 : -1} to={dash} className="inline-flex h-12 flex-1 items-center justify-center rounded-sm bg-primary font-semibold text-primary-foreground">Dashboard</Link> : (<>
+              <Link tabIndex={open ? 0 : -1} to="/login" className="inline-flex h-12 flex-1 items-center justify-center rounded-sm border border-ink/30 font-semibold">Log in</Link>
+              <Link tabIndex={open ? 0 : -1} to="/register" className="inline-flex h-12 flex-1 items-center justify-center rounded-sm bg-primary font-semibold text-primary-foreground">Register</Link>
             </>)}
           </div>
         </nav>
@@ -99,28 +95,25 @@ export function PublicLayout() {
 
       <main id="main" className="flex-1"><Outlet /></main>
 
-      <footer className="relative overflow-hidden bg-ink text-white/70">
-        <div className="pointer-events-none absolute -bottom-10 left-1/2 -translate-x-1/2 select-none whitespace-nowrap font-display text-[26vw] font-semibold leading-none text-white/[0.04] lg:text-[17rem]" aria-hidden>LifeDrop</div>
-        <div className="container relative grid gap-12 py-16 md:grid-cols-5 md:py-24">
-          <div className="md:col-span-2">
-            <Logo light />
-            <p className="mt-5 max-w-sm font-display text-2xl italic leading-snug text-white/90">“Be the reason someone gets a tomorrow.”</p>
-            <p className="mt-4 max-w-sm text-sm text-white/50">LifeDrop never decides medical eligibility — qualified medical staff always do.</p>
+      <footer className="border-t bg-white text-ink/70">
+        <div className="container grid grid-cols-2 gap-8 py-10 md:grid-cols-5 md:py-14">
+          <div className="col-span-2">
+            <Logo />
+            <p className="mt-5 max-w-sm text-lg font-medium leading-relaxed text-ink">Be the reason someone gets a tomorrow.</p>
+            <p className="mt-4 max-w-sm text-sm text-muted-foreground">LifeDrop never decides medical eligibility — qualified medical staff always do.</p>
           </div>
-          <div>
-            <p className="mb-4 text-[10px] font-semibold uppercase tracking-[0.22em] text-white/40">Platform</p>
-            <ul className="space-y-2.5 text-sm">{[['/requirements', 'Blood requirements'], ['/leaderboard', 'Leaderboard'], ['/how-it-works', 'How it works'], ['/register', 'Become a donor']].map(([to, l]) => <li key={to}><Link className="transition-colors duration-500 hover:text-white" to={to}>{l}</Link></li>)}</ul>
-          </div>
-          <div>
-            <p className="mb-4 text-[10px] font-semibold uppercase tracking-[0.22em] text-white/40">Company</p>
-            <ul className="space-y-2.5 text-sm">{[['/about', 'About'], ['/faq', 'FAQ'], ['/contact', 'Contact'], ['/privacy', 'Privacy'], ['/terms', 'Terms']].map(([to, l]) => <li key={to}><Link className="transition-colors duration-500 hover:text-white" to={to}>{l}</Link></li>)}</ul>
-          </div>
-          <div>
-            <p className="mb-4 text-[10px] font-semibold uppercase tracking-[0.22em] text-white/40">Sign in</p>
-            <ul className="space-y-2.5 text-sm"><li><Link className="hover:text-white" to="/login">Donor / admin login</Link></li><li><Link className="hover:text-white" to="/register">Create account</Link></li></ul>
-          </div>
+          {([
+            ['Platform', [['/requirements', 'Blood requirements'], ['/leaderboard', 'Leaderboard'], ['/how-it-works', 'How it works']]],
+            ['Organisation', [['/about', 'About'], ['/faq', 'FAQ'], ['/contact', 'Contact'], ['/privacy', 'Privacy'], ['/terms', 'Terms']]],
+            ['Account', [['/login', 'Donor / admin login'], ['/register', 'Create account']]],
+          ] as [string, [string, string][]][]).map(([heading, links]) => (
+            <div key={heading}>
+              <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-primary">{heading}</p>
+              <ul className="space-y-2.5 text-sm">{links.map(([to, l]) => <li key={to}><Link className="transition-colors hover:text-primary" to={to}>{l}</Link></li>)}</ul>
+            </div>
+          ))}
         </div>
-        <div className="container relative border-t border-white/10 py-5 text-center text-xs text-white/40">© {new Date().getFullYear()} LifeDrop · Donate blood, save lives.</div>
+        <div className="border-t"><div className="container py-5 text-xs text-muted-foreground">© {new Date().getFullYear()} LifeDrop · Donate blood, save lives.</div></div>
       </footer>
     </div>
   );

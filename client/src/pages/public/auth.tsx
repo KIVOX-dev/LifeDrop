@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CheckCircle2, MailCheck, XCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, MailCheck, XCircle } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -9,19 +9,19 @@ import { Button, Card, Field, Input, Select, Textarea } from '@/components/ui/pr
 import { api, errorMessage, post } from '@/lib/api';
 import { useSeo } from '@/lib/hooks';
 import { loginSchema, passwordRule, registerSchema, RegisterForm } from '@/lib/schemas';
-import { BLOOD_GROUPS, MAX_UPLOAD_MB, todayISO } from '@/lib/utils';
+import { BLOOD_GROUPS, cn, MAX_UPLOAD_MB, todayISO } from '@/lib/utils';
 import { Logo } from '@/components/layout/layouts';
 import { useAuth } from '@/store/auth';
 
 function AuthFrame({ title, subtitle, children, footer }: { title: string; subtitle?: string; children: React.ReactNode; footer?: React.ReactNode }) {
   return (
-    <div className="relative grid min-h-screen place-items-center overflow-hidden px-4 pb-12 pt-28"><div className="pointer-events-none absolute -right-32 top-10 h-[30rem] w-[30rem] rounded-full bg-[radial-gradient(circle,rgba(185,28,53,.15),transparent_65%)]" aria-hidden /><div className="pointer-events-none absolute -left-32 bottom-0 h-[26rem] w-[26rem] rounded-full bg-[radial-gradient(circle,rgba(246,170,160,.4),transparent_65%)]" aria-hidden />
+    <div className="grid min-h-screen place-items-center px-4 pb-8 pt-20">
       <div className="w-full max-w-md">
-        <div className="mb-6 text-center"><Link to="/" className="inline-block"><Logo /></Link></div>
-        <Card className="p-6 sm:p-8">
-          <h1 className="font-display text-3xl font-medium">{title}</h1>
+        <div className="mb-4 text-center"><Link to="/" className="inline-block"><Logo /></Link></div>
+        <Card className="enter border-t-4 border-t-primary p-5 sm:p-6">
+          <h1 className="font-display text-2xl">{title}</h1>
           {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
-          <div className="mt-6">{children}</div>
+          <div className="mt-4">{children}</div>
         </Card>
         {footer && <p className="mt-4 text-center text-sm text-muted-foreground">{footer}</p>}
       </div>
@@ -65,6 +65,13 @@ export function LoginPage() {
   );
 }
 
+const REGISTER_STEPS: { title: string; hint: string; fields: (keyof RegisterForm)[] }[] = [
+  { title: 'Account', hint: 'Who you are and how you sign in', fields: ['fullName', 'email', 'phone', 'dateOfBirth', 'password', 'confirmPassword'] },
+  { title: 'Donor details', hint: 'Blood group and where you live', fields: ['bloodGroup', 'gender', 'city', 'state', 'country', 'address'] },
+  { title: 'Finish', hint: 'Emergency contact and consent', fields: ['emergencyName', 'emergencyPhone', 'acceptPrivacy', 'acceptTerms'] },
+];
+const LAST_STEP = REGISTER_STEPS.length - 1;
+
 export function RegisterPage() {
   useSeo('Become a donor', 'Register as a blood donor on LifeDrop and get notified about verified blood requirements.');
   const { register: signUp } = useAuth();
@@ -72,11 +79,23 @@ export function RegisterPage() {
   const [error, setError] = useState('');
   const [picture, setPicture] = useState<File | null>(null);
   const [pictureError, setPictureError] = useState('');
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<RegisterForm>({
+  const { register, handleSubmit, trigger, getValues, setError: setFieldError, formState: { errors, isSubmitting } } = useForm<RegisterForm>({
     resolver: zodResolver(registerSchema) as any,
     defaultValues: { city: 'Coimbatore', state: 'Tamil Nadu', country: 'India', acceptPrivacy: false, acceptTerms: false, gender: '' },
   });
   const e = errors;
+  const [step, setStep] = useState(0);
+  const go = (n: number) => { setStep(n); window.scrollTo?.(0, 0); };
+  const next = async () => {
+    const valid = await trigger(REGISTER_STEPS[step].fields);
+    // the schema-wide password match only runs once every field is valid, so check it here too
+    if (step === 0 && getValues('password') !== getValues('confirmPassword')) {
+      setFieldError('confirmPassword', { message: 'Passwords do not match' });
+      return;
+    }
+    if (valid) go(step + 1);
+  };
+  const stepClass = (n: number) => cn('space-y-4', n === step ? 'step-in' : 'hidden');
 
   const onPick = (f?: File) => {
     setPictureError('');
@@ -87,12 +106,40 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="container max-w-3xl pb-12 pt-28">
-      <div className="mb-6 text-center"><h1 className="h-section">Become a LifeDrop donor</h1><p className="mt-2 text-muted-foreground">Takes about two minutes. Your details stay private.</p></div>
-      <Card className="p-6 sm:p-8">
+    <div className="container max-w-5xl pb-10 pt-24">
+      <div className="enter overflow-hidden rounded-2xl border shadow-float lg:grid lg:grid-cols-[18rem_1fr]">
+        <aside className="on-red p-5 lg:flex lg:flex-col lg:p-7">
+          <h1 className="font-display text-2xl leading-tight lg:text-3xl">Become a LifeDrop donor</h1>
+          <p className="mt-2 text-sm text-white/80">Takes about two minutes. Your details stay private.</p>
+          <ol className="mt-5 grid grid-cols-3 gap-2 lg:mt-8 lg:grid-cols-1 lg:gap-1">
+            {REGISTER_STEPS.map((st, i) => (
+              <li key={st.title}>
+                <button type="button" disabled={i >= step} aria-current={i === step ? 'step' : undefined} onClick={() => go(i)}
+                  className={cn('flex w-full flex-col items-center gap-2 rounded-lg p-2 text-center transition-colors lg:flex-row lg:gap-3 lg:text-left', i === step && 'bg-white/10', i < step && 'hover:bg-white/10')}>
+                  <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-full border text-sm font-semibold transition-colors duration-300', i <= step ? 'border-white bg-white text-primary' : 'border-white/40 text-white/70')}>
+                    {i < step ? <Check className="h-4 w-4" aria-hidden /> : i + 1}
+                  </span>
+                  <span>
+                    <span className="block text-xs font-semibold lg:text-sm">{st.title}</span>
+                    <span className="hidden text-xs text-white/70 lg:block">{st.hint}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/25" aria-hidden>
+            <div className="h-full origin-left bg-white transition-transform duration-500 ease-fluid" style={{ transform: `scaleX(${(step + 1) / REGISTER_STEPS.length})` }} />
+          </div>
+          <p className="mt-auto hidden pt-8 text-xs text-white/70 lg:block">LifeDrop never decides medical eligibility. Qualified medical staff always do.</p>
+        </aside>
+
         <form
           noValidate
-          className="space-y-8"
+          className="flex min-h-[30rem] flex-col bg-card p-5 sm:p-8"
+          onKeyDown={(ev) => {
+            const t = ev.target as HTMLElement;
+            if (ev.key === 'Enter' && step < LAST_STEP && t.tagName === 'INPUT') { ev.preventDefault(); void next(); }
+          }}
           onSubmit={handleSubmit(async (v) => {
             setError('');
             try {
@@ -110,12 +157,19 @@ export function RegisterPage() {
               toast.success('Account created! Check your inbox to verify your email.');
               navigate('/dashboard', { replace: true });
             } catch (err) { setError(errorMessage(err, 'Registration failed')); }
+          }, (invalid) => {
+            const first = REGISTER_STEPS.findIndex((st) => st.fields.some((f) => f in invalid));
+            if (first >= 0) go(first);
           })}
         >
+          <div className="mb-5">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">Step {step + 1} of {REGISTER_STEPS.length}</p>
+            <h2 className="mt-1 font-display text-xl">{REGISTER_STEPS[step].title}</h2>
+          </div>
           {error && <p role="alert" className="rounded-lg bg-destructive-soft p-3 text-sm font-medium text-destructive">{error}</p>}
 
-          <fieldset className="space-y-4">
-            <legend className="mb-1 text-sm font-bold uppercase tracking-wide text-primary">Account</legend>
+          <fieldset className={stepClass(0)}>
+            <legend className="sr-only">Account</legend>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Full name" htmlFor="fullName" error={e.fullName?.message}><Input id="fullName" autoComplete="name" aria-invalid={!!e.fullName} {...register('fullName')} /></Field>
               <Field label="Email" htmlFor="email" error={e.email?.message}><Input id="email" type="email" autoComplete="email" aria-invalid={!!e.email} {...register('email')} /></Field>
@@ -126,8 +180,8 @@ export function RegisterPage() {
             </div>
           </fieldset>
 
-          <fieldset className="space-y-4">
-            <legend className="mb-1 text-sm font-bold uppercase tracking-wide text-primary">Donor details</legend>
+          <fieldset className={stepClass(1)}>
+            <legend className="sr-only">Donor details</legend>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Blood group" htmlFor="bloodGroup" error={e.bloodGroup?.message}>
                 <Select id="bloodGroup" defaultValue="" aria-invalid={!!e.bloodGroup} {...register('bloodGroup')}><option value="" disabled>Select…</option>{BLOOD_GROUPS.map((g) => <option key={g}>{g}</option>)}</Select>
@@ -142,11 +196,12 @@ export function RegisterPage() {
                 <Input id="picture" type="file" accept="image/png,image/jpeg" className="h-auto py-1.5" onChange={(ev) => onPick(ev.target.files?.[0])} />
               </Field>
             </div>
-            <Field label="Address" htmlFor="address" error={e.address?.message}><Textarea id="address" rows={2} autoComplete="street-address" aria-invalid={!!e.address} {...register('address')} /></Field>
+            <Field label="Address" htmlFor="address" error={e.address?.message}><Textarea id="address" rows={2} className="min-h-[72px]" autoComplete="street-address" aria-invalid={!!e.address} {...register('address')} /></Field>
           </fieldset>
 
-          <fieldset className="space-y-4">
-            <legend className="mb-1 text-sm font-bold uppercase tracking-wide text-primary">Emergency contact (optional)</legend>
+          <div className={stepClass(2)}>
+          <fieldset className="space-y-3">
+            <legend className="mb-1 text-sm font-semibold text-primary">Emergency contact (optional)</legend>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Contact name" htmlFor="emName"><Input id="emName" {...register('emergencyName')} /></Field>
               <Field label="Contact phone" htmlFor="emPhone" error={e.emergencyPhone?.message}><Input id="emPhone" type="tel" {...register('emergencyPhone')} /></Field>
@@ -159,11 +214,16 @@ export function RegisterPage() {
             <label className="flex items-start gap-3"><input type="checkbox" className="mt-1 h-4 w-4 accent-primary" {...register('acceptTerms')} /><span>I accept the <Link target="_blank" className="font-semibold text-primary underline" to="/terms">Terms &amp; Conditions</Link> and understand LifeDrop does not provide medical advice or eligibility decisions.</span></label>
             {e.acceptTerms && <p role="alert" className="text-xs font-medium text-destructive">{e.acceptTerms.message}</p>}
           </div>
+          </div>
 
-          <Button type="submit" size="lg" className="w-full" loading={isSubmitting}>Create my account</Button>
-          <p className="text-center text-sm text-muted-foreground">Already registered? <Link className="font-semibold text-primary" to="/login">Log in</Link></p>
+          <div className="mt-auto flex items-center justify-between gap-3 pt-6">
+            <Button type="button" variant="outline" size="lg" className={cn(step === 0 && 'invisible')} onClick={() => go(step - 1)}><ArrowLeft className="h-4 w-4" aria-hidden />Back</Button>
+            {step < LAST_STEP && <Button key="next" type="button" size="lg" onClick={() => void next()}>Continue<ArrowRight className="h-4 w-4" aria-hidden /></Button>}
+            <Button key="submit" type="submit" size="lg" className={cn(step < LAST_STEP && 'hidden')} loading={isSubmitting}>Create my account</Button>
+          </div>
+          <p className="mt-4 text-center text-sm text-muted-foreground">Already registered? <Link className="font-semibold text-primary" to="/login">Log in</Link></p>
         </form>
-      </Card>
+      </div>
     </div>
   );
 }

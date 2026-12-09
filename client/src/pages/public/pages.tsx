@@ -33,7 +33,7 @@ export function AboutPage() {
       </div>
       <div className="container max-w-5xl pb-16">
         <div className="card overflow-hidden p-7 sm:p-10">
-          <p className="font-display text-lg italic text-primary">வணக்கம் கோவை</p>
+          <p className="text-lg font-medium text-primary">வணக்கம் கோவை</p>
           <h2 className="h-section mt-1">Why Coimbatore, <span className="accent-italic">why first.</span></h2>
           <p className="mt-4 max-w-3xl leading-relaxed text-muted-foreground">We are focusing our launch on Coimbatore so we can do it properly: a close-knit city, a strong network of hospitals and blood banks, and a community that already believes in helping its own. Starting local lets us work hand in hand with medical teams, keep requirements accurate, and grow only as fast as we can stay reliable.</p>
           <div className="mt-6 grid gap-4 sm:grid-cols-3">

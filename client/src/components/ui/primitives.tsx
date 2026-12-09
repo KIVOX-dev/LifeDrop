@@ -8,12 +8,12 @@ import { cn, statusTone } from '@/lib/utils';
 
 /* ---------------------------------- Button ---------------------------------- */
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold transition-[transform,background-color,box-shadow,color] duration-500 ease-fluid active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm text-sm font-semibold transition-colors duration-200 disabled:pointer-events-none disabled:opacity-50',
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground shadow-[inset_0_1px_0_rgba(255,255,255,.25),0_10px_24px_-10px_rgba(185,28,53,.7)] hover:bg-primary-dark',
-        outline: 'bg-white/80 text-foreground ring-1 ring-black/10 hover:bg-white hover:ring-black/20',
+        default: 'bg-primary text-primary-foreground hover:bg-primary-dark',
+        outline: 'border border-ink/25 bg-card text-foreground hover:border-ink',
         ghost: 'hover:bg-muted text-foreground',
         soft: 'bg-accent text-accent-foreground hover:bg-primary/15',
         destructive: 'bg-destructive text-white hover:bg-red-800',
@@ -40,7 +40,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(({ className, v
 Button.displayName = 'Button';
 
 /* ----------------------------------- Inputs ----------------------------------- */
-const field = 'w-full rounded-xl border border-black/10 bg-white/90 px-3.5 transition-shadow duration-500 ease-fluid focus:shadow-[0_0_0_4px_hsl(var(--primary)/.12)] text-sm placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:bg-muted aria-[invalid=true]:border-destructive';
+const field = 'w-full rounded-sm border border-ink/20 bg-card px-3.5 transition-colors focus:border-primary text-sm placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:bg-muted aria-[invalid=true]:border-destructive';
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(({ className, ...p }, ref) => (
   <input ref={ref} className={cn(field, 'h-11 sm:h-10', className)} {...p} />
 ));
@@ -94,13 +94,13 @@ const tones = {
   brand: 'bg-accent text-accent-foreground',
 } as const;
 export function Badge({ tone = 'neutral', className, children }: { tone?: keyof typeof tones; className?: string; children: ReactNode }) {
-  return <span className={cn('inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold', tones[tone], className)}>{children}</span>;
+  return <span className={cn('inline-flex items-center rounded-sm px-2 py-0.5 text-xs font-semibold', tones[tone], className)}>{children}</span>;
 }
 export const StatusBadge = ({ status }: { status: string }) => <Badge tone={statusTone[status] ?? 'neutral'}>{status.replace(/_/g, ' ')}</Badge>;
 
 export const BloodBadge = ({ group }: { group: string }) => (
-  <span className="inline-flex h-8 min-w-[2.75rem] items-center justify-center rounded-full bg-primary px-2 text-sm font-bold text-white">{group === 'ALL' ? 'All' : group}</span>
+  <span className="inline-flex h-8 min-w-[2.75rem] items-center justify-center rounded-sm bg-primary px-2 text-sm font-bold text-white">{group === 'ALL' ? 'All' : group}</span>
 );
 
 /* ---------------------------------- Skeleton ---------------------------------- */
-export const Skeleton = ({ className }: { className?: string }) => <div aria-hidden className={cn('animate-pulse rounded-md bg-slate-200/80', className)} />;
+export const Skeleton = ({ className }: { className?: string }) => <div aria-hidden className={cn('animate-pulse rounded-md bg-muted', className)} />;
