@@ -35,6 +35,16 @@ const FLOWS: { icon: ReactNode; title: string; steps: [string, string][]; note: 
   },
 ];
 
+/** Conventional order, universal donor first. */
+const GROUPS = ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+'] as const;
+type Group = (typeof GROUPS)[number];
+const antigens = (g: Group) => ({ a: g.startsWith('A'), b: g.includes('B'), rh: g.endsWith('+') });
+/** Red blood cells: every antigen the donor carries must already be present in the recipient. */
+const canDonate = (d: Group, r: Group) => {
+  const x = antigens(d), y = antigens(r);
+  return (!x.a || y.a) && (!x.b || y.b) && (!x.rh || y.rh);
+};
+
 const DAY: { title: string; sub: string; icon: ReactNode; tips: string[] }[] = [
   { title: 'The day before', sub: 'Get ready', icon: <Moon />, tips: ['Sleep well', 'Drink plenty of fluids', 'Eat proper, iron-rich meals', 'Note any medication or recent illness'] },
   { title: 'Donation day', sub: 'At the hospital', icon: <Hospital />, tips: ['Carry a valid photo ID', 'Eat a meal and drink water first', 'A quick health screening comes first', 'Ask for your donation certificate'] },
@@ -297,6 +307,77 @@ function DonationDay() {
   );
 }
 
+function BloodCompatibility() {
+  const [sel, setSel] = useState<Group>('O-');
+  const gives = GROUPS.filter((g) => canDonate(sel, g));
+  const gets = GROUPS.filter((g) => canDonate(g, sel));
+  const chips = (list: readonly Group[]) => (
+    <ul className="grid grid-cols-4 gap-2">
+      {GROUPS.map((g, i) => {
+        const on = list.includes(g);
+        return (
+          <li key={g} style={{ transitionDelay: `${i * 35}ms` }}
+            className={cn('grid h-12 place-items-center rounded-xl border font-head text-lg transition-[background-color,color,transform] duration-300', on ? cn(GRADIENT, 'scale-100 border-transparent text-white') : 'scale-95 bg-white text-ink/25')}>
+            {g}<span className="sr-only">{on ? ' compatible' : ' not compatible'}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+  return (
+    <section className="section border-t bg-white">
+      <div className="container max-w-5xl">
+        <Title eyebrow="Blood groups" sub="Choose a blood group to see who it can donate to, and who it can receive from.">Who can donate to whom</Title>
+
+        <div className="mb-6 flex flex-wrap justify-center gap-2" role="group" aria-label="Choose a blood group">
+          {GROUPS.map((g) => (
+            <button key={g} aria-pressed={sel === g} onClick={() => setSel(g)}
+              className={cn('h-11 min-w-[3.5rem] rounded-full border px-4 font-head text-lg transition-all duration-200', sel === g ? cn(GRADIENT, 'border-transparent text-white shadow-float') : 'bg-white hover:border-primary/40')}>{g}</button>
+          ))}
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2" aria-live="polite">
+          <div className="rounded-3xl border bg-background p-5">
+            <p className="font-head text-xl uppercase tracking-wide"><span className="text-primary">{sel}</span> can donate to <span className="text-muted-foreground">· {gives.length} {gives.length === 1 ? 'group' : 'groups'}</span></p>
+            <div className="mt-4">{chips(gives)}</div>
+          </div>
+          <div className="rounded-3xl border bg-background p-5">
+            <p className="font-head text-xl uppercase tracking-wide"><span className="text-primary">{sel}</span> can receive from <span className="text-muted-foreground">· {gets.length} {gets.length === 1 ? 'group' : 'groups'}</span></p>
+            <div className="mt-4">{chips(gets)}</div>
+          </div>
+        </div>
+        <p className="mt-4 text-center text-sm text-muted-foreground">{sel === 'O-' ? 'O negative is the universal red cell donor.' : sel === 'AB+' ? 'AB positive is the universal red cell recipient.' : ' '}</p>
+
+        <div className="mt-6 overflow-x-auto rounded-2xl border">
+          <table className="w-full min-w-[34rem] border-collapse text-center text-sm">
+            <caption className="sr-only">Red blood cell compatibility. Each row is a donor group and each column a recipient group.</caption>
+            <thead>
+              <tr className="bg-accent">
+                <th scope="col" className="p-3 text-left text-xs font-semibold uppercase tracking-wide text-primary">Donor ↓ · Recipient →</th>
+                {GROUPS.map((g) => <th key={g} scope="col" className={cn('p-3 font-head text-base', sel === g && 'text-primary underline decoration-2 underline-offset-4')}>{g}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {GROUPS.map((d) => (
+                <tr key={d} className={cn('border-t transition-colors', sel === d && 'bg-accent/60')}>
+                  <th scope="row" className="p-3 text-left font-head text-base"><button onClick={() => setSel(d)} className="hover:text-primary">{d}</button></th>
+                  {GROUPS.map((r) => (
+                    <td key={r} className={cn('p-2.5', sel === r && 'bg-accent/40')}>
+                      {canDonate(d, r) ? <Check className="mx-auto h-4 w-4 text-primary" aria-label="Compatible" /> : <span className="text-ink/20" aria-label="Not compatible">–</span>}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <p className="mt-4 flex gap-2 rounded-xl bg-amber-50 p-3 text-xs leading-relaxed text-amber-900"><Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />General guidance for red blood cell donations only. Plasma and platelets follow different rules. LifeDrop does not decide compatibility or eligibility: hospitals cross-match blood, and medical staff always make the final call.</p>
+      </div>
+    </section>
+  );
+}
+
 /** Phone-only action bar: appears once the hero has scrolled away and steps aside at the footer. */
 function MobileBar({ to, label }: { to: string; label: string }) {
   const [show, setShow] = useState(false);
@@ -357,6 +438,7 @@ export function HomePage() {
       <Promise />
       <Flows />
       <DonationDay />
+      <BloodCompatibility />
 
       {/* closing */}
       <section className="px-3 pb-10 sm:px-4">
