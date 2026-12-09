@@ -1,11 +1,11 @@
-# LifeDrop – Blood Donation Management Platform
+# Dhaanam – Blood Donation Management Platform
 
-LifeDrop connects voluntary blood donors with verified blood requirements. Donors register, upload donation
+Dhaanam connects voluntary blood donors with verified blood requirements. Donors register, upload donation
 certificates, earn **100 points per verified donation** and appear on a leaderboard; administrators verify
 certificates, publish requirements (which e-mail matching, opted-in donors), and monitor everything from a
 dashboard with analytics, e-mail logs, reminders, audit logs and an AI assistant.
 
-> **Medical safety.** LifeDrop never decides medical eligibility or blood compatibility. Blood group is used only to
+> **Medical safety.** Dhaanam never decides medical eligibility or blood compatibility. Blood group is used only to
 > choose *who is notified*; the three-month follow-up e-mail is a reminder to *ask medical staff*. Hospital/blood-bank
 > staff always decide.
 

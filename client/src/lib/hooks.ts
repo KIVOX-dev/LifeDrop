@@ -36,7 +36,7 @@ export function useDebounced<T>(value: T, ms = 350) {
 /** Sets <title> and meta description for SEO on every page. */
 export function useSeo(title: string, description?: string) {
   useEffect(() => {
-    document.title = title.includes('LifeDrop') ? title : `${title} | LifeDrop`;
+    document.title = title.includes('Dhaanam') ? title : `${title} | Dhaanam`;
     if (description) {
       let m = document.querySelector('meta[name="description"]');
       if (!m) { m = document.createElement('meta'); m.setAttribute('name', 'description'); document.head.appendChild(m); }

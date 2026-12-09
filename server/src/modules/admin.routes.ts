@@ -66,7 +66,7 @@ router.get(
     await audit(req, 'REPORT_EXPORTED', 'Report', type, { format, rows: rows.length });
     if (format === 'json') return ok(res, rows);
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-    res.setHeader('Content-Disposition', `attachment; filename="lifedrop-${type}-${new Date().toISOString().slice(0, 10)}.csv"`);
+    res.setHeader('Content-Disposition', `attachment; filename="dhaanam-${type}-${new Date().toISOString().slice(0, 10)}.csv"`);
     res.send('﻿' + toCsv(rows));
   }),
 );

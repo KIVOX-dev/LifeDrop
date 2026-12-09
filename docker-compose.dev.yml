@@ -1,4 +1,4 @@
-# LifeDrop - development stack with hot reload (Vite + tsx watch).
+# Dhaanam - development stack with hot reload (Vite + tsx watch).
 #   docker compose -f docker-compose.dev.yml up --build
 # Frontend: http://localhost:5173   API: http://localhost:5000/api/v1   Swagger: http://localhost:5000/api/docs
 name: lifedrop-dev

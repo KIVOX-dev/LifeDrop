@@ -73,7 +73,7 @@ router.post(
       throw err;
     }
     await sendVerification(user);
-    await notify(user._id, 'ACCOUNT', 'Welcome to LifeDrop', 'Please verify your email address to receive blood requirement alerts.', '/dashboard/profile');
+    await notify(user._id, 'ACCOUNT', 'Welcome to Dhaanam', 'Please verify your email address to receive blood requirement alerts.', '/dashboard/profile');
     const { accessToken } = await startSession({ id: String(user._id), role: user.role }, req, res);
     created(res, { ...(await userPayload(String(user._id))), accessToken });
   }),

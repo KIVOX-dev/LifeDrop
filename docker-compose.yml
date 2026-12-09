@@ -1,4 +1,4 @@
-# LifeDrop - production-style stack: nginx(frontend) + API + MongoDB + Redis (job queue)
+# Dhaanam - production-style stack: nginx(frontend) + API + MongoDB + Redis (job queue)
 #   cp .env.example .env   (or: node scripts/generate-env.js)   then fill in integration keys
 #   docker compose up -d --build
 name: lifedrop

@@ -4,18 +4,18 @@
 
 @layer base {
   :root {
-    --background: 352 100% 98.5%; /* blush white */
+    --background: 0 100% 98.5%; /* blush white */
     --foreground: 222 47% 11%; /* navy ink #0F172A */
     --card: 0 0% 100%;
-    --primary: 350 79% 36%; /* crimson #A3132B */
+    --primary: 0 90% 43%; /* logo red #CF0B0C */
     --primary-foreground: 0 0% 100%;
     --secondary: 0 0% 100%;
     --secondary-foreground: 222 47% 11%;
-    --muted: 350 60% 97%; /* blush white */
+    --muted: 0 60% 97%; /* blush white */
     --muted-foreground: 215 16% 38%;
-    --accent: 350 70% 95%;
-    --accent-foreground: 350 79% 30%;
-    --border: 350 22% 91%;
+    --accent: 0 75% 96%;
+    --accent-foreground: 0 90% 30%;
+    --border: 0 20% 91%;
   }
   * { @apply border-border; }
   html { scroll-behavior: smooth; }
@@ -57,7 +57,7 @@
   .alert-in:nth-child(3) { animation-name: alert-3; }
   .stagger.in .bar, .stagger.in .line-grow { animation: grow-x 1.2s ease-out .4s backwards; }
   /* the same colours as the original gradient, drifting slowly so the page feels alive */
-  .live-red { background: linear-gradient(135deg, #A3132B 0%, #DB2F25 55%, #F2711C 100%) 20% 20% / 170% 170%; animation: live-red 14s ease-in-out infinite alternate; }
+  .live-red { background: linear-gradient(135deg, #A30809 0%, #CF0B0C 50%, #F2611C 100%) 20% 20% / 170% 170%; animation: live-red 14s ease-in-out infinite alternate; }
 
 
   /* register wizard */

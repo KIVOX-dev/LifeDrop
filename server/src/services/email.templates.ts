@@ -8,7 +8,7 @@ export const esc = (v: unknown) =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 
-const BRAND = '#B91C35';
+const BRAND = '#CF0B0C';
 
 interface LayoutOpts {
   title: string;
@@ -26,7 +26,7 @@ const layout = (o: LayoutOpts) => `<!doctype html>
 <span style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(o.preheader ?? o.title)}</span>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F8FAFC;padding:24px 12px;"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #E5E7EB;">
-<tr><td style="background:${BRAND};padding:20px 28px;color:#ffffff;font-size:20px;font-weight:700;">&#10084; LifeDrop</td></tr>
+<tr><td style="background:${BRAND};padding:20px 28px;color:#ffffff;font-size:20px;font-weight:700;">&#10084; Dhaanam</td></tr>
 <tr><td style="padding:28px;font-size:15px;line-height:1.6;">
 <h1 style="margin:0 0 16px;font-size:20px;color:#111827;">${esc(o.title)}</h1>
 ${o.body}
@@ -35,7 +35,7 @@ ${o.cta ? `<p style="margin:28px 0 8px;"><a href="${esc(o.cta.url)}" style="back
 </td></tr>
 <tr><td style="padding:18px 28px;background:#F9FAFB;font-size:12px;color:#6B7280;border-top:1px solid #E5E7EB;">
 ${o.footerNote ? `${esc(o.footerNote)}<br>` : ''}
-LifeDrop connects voluntary blood donors with verified requirements. We do not provide medical advice; eligibility and compatibility are always decided by qualified medical staff.
+Dhaanam connects voluntary blood donors with verified requirements. We do not provide medical advice; eligibility and compatibility are always decided by qualified medical staff.
 ${o.unsubscribeUrl ? `<br><a href="${esc(o.unsubscribeUrl)}" style="color:${BRAND};">Unsubscribe from non-essential emails</a>` : ''}
 </td></tr></table></td></tr></table></body></html>`;
 
@@ -56,25 +56,25 @@ type D = Record<string, any>;
 
 const renderers: Record<EmailTemplate, (d: D) => Rendered> = {
   WELCOME: (d) => ({
-    subject: 'Welcome to LifeDrop',
+    subject: 'Welcome to Dhaanam',
     html: layout({
       title: `Welcome, ${d.name}!`,
-      body: p('Thank you for joining LifeDrop. Your account is verified and ready.') + p('Upload your donation certificates to earn 100 reward points for every verified donation, and keep an eye on active blood requirements.'),
+      body: p('Thank you for joining Dhaanam. Your account is verified and ready.') + p('Upload your donation certificates to earn 100 reward points for every verified donation, and keep an eye on active blood requirements.'),
       cta: { label: 'Open my dashboard', url: d.dashboardUrl },
     }),
-    text: `Welcome, ${d.name}! Your LifeDrop account is verified. Dashboard: ${d.dashboardUrl}`,
+    text: `Welcome, ${d.name}! Your Dhaanam account is verified. Dashboard: ${d.dashboardUrl}`,
   }),
   EMAIL_VERIFICATION: (d) => ({
-    subject: 'Verify your LifeDrop email address',
+    subject: 'Verify your Dhaanam email address',
     html: layout({
       title: 'Verify your email',
-      body: p(`Hi ${esc(d.name)},`) + p('Please confirm your email address to finish setting up your LifeDrop account. This link expires in 24 hours.'),
+      body: p(`Hi ${esc(d.name)},`) + p('Please confirm your email address to finish setting up your Dhaanam account. This link expires in 24 hours.'),
       cta: { label: 'Verify email', url: d.url },
     }),
     text: `Hi ${d.name}, verify your email (valid 24h): ${d.url}`,
   }),
   PASSWORD_RESET: (d) => ({
-    subject: 'Reset your LifeDrop password',
+    subject: 'Reset your Dhaanam password',
     html: layout({
       title: 'Reset your password',
       body: p(`Hi ${esc(d.name)},`) + p('We received a request to reset your password. This link expires in 1 hour. If you did not request it, you can safely ignore this email.'),
@@ -126,7 +126,7 @@ const renderers: Record<EmailTemplate, (d: D) => Rendered> = {
       html: layout({
         title: r.title,
         preheader: `${r.bloodGroup} blood needed at ${r.hospitalName}`,
-        body: p(`Hi ${esc(d.name)}, a verified blood requirement has been published.`) + table(rows) + p(`<strong>Details:</strong><br>${esc(r.description).replace(/\n/g, '<br>')}`) + p('<em>LifeDrop does not determine medical compatibility or eligibility. Please contact the hospital directly; qualified medical staff will decide whether you can donate.</em>'),
+        body: p(`Hi ${esc(d.name)}, a verified blood requirement has been published.`) + table(rows) + p(`<strong>Details:</strong><br>${esc(r.description).replace(/\n/g, '<br>')}`) + p('<em>Dhaanam does not determine medical compatibility or eligibility. Please contact the hospital directly; qualified medical staff will decide whether you can donate.</em>'),
         cta: { label: 'View requirement', url: d.url },
         unsubscribeUrl: d.unsubscribeUrl,
         footerNote: 'You are receiving this because you opted in to blood requirement alerts.',
@@ -135,7 +135,7 @@ const renderers: Record<EmailTemplate, (d: D) => Rendered> = {
         `Hi ${d.name}, a blood requirement was published: ${r.title}`,
         ...rows.map(([k, v]) => `${k}: ${v}`),
         `Details: ${r.description}`,
-        'LifeDrop does not determine medical compatibility; please contact the hospital directly.',
+        'Dhaanam does not determine medical compatibility; please contact the hospital directly.',
         `Unsubscribe: ${d.unsubscribeUrl}`,
       ].join('\n'),
     };
@@ -152,7 +152,7 @@ const renderers: Record<EmailTemplate, (d: D) => Rendered> = {
     text: `Hi ${d.name}, about three months have passed since your donation on ${fmtDate(d.donationDate)}. Please check eligibility with medical staff. Unsubscribe: ${d.unsubscribeUrl}`,
   }),
   ACCOUNT_STATUS: (d) => ({
-    subject: d.active ? 'Your LifeDrop account is active' : 'Your LifeDrop account has been deactivated',
+    subject: d.active ? 'Your Dhaanam account is active' : 'Your Dhaanam account has been deactivated',
     html: layout({
       title: d.active ? 'Account activated' : 'Account deactivated',
       body: p(`Hi ${esc(d.name)},`) + p(d.active ? 'Your account has been activated. You can sign in again.' : 'Your account has been deactivated by an administrator.') + (d.reason ? table([['Note', d.reason]]) : '') + p('If you think this is a mistake, please contact us through the website.'),
@@ -160,7 +160,7 @@ const renderers: Record<EmailTemplate, (d: D) => Rendered> = {
     text: `Hi ${d.name}, your account is now ${d.active ? 'active' : 'deactivated'}. ${d.reason ?? ''}`,
   }),
   ADMIN_NOTIFICATION: (d) => ({
-    subject: `[LifeDrop admin] ${d.title}`,
+    subject: `[Dhaanam admin] ${d.title}`,
     html: layout({
       title: d.title,
       body: p(esc(d.message)) + (d.details?.length ? table(d.details) : ''),

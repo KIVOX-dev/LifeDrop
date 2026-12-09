@@ -23,7 +23,7 @@ notificationsRouter.get(
   asyncHandler(async (req, res) => {
     const userId = verifyUnsubscribeToken(String(req.query.token ?? ''));
     const page = (title: string, body: string) =>
-      `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><body style="font-family:system-ui,sans-serif;background:#F8FAFC;display:grid;place-items:center;min-height:100vh;margin:0"><div style="background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:32px;max-width:440px;text-align:center"><h2 style="color:#B91C35;margin-top:0">${title}</h2><p>${body}</p></div></body>`;
+      `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><body style="font-family:system-ui,sans-serif;background:#F8FAFC;display:grid;place-items:center;min-height:100vh;margin:0"><div style="background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:32px;max-width:440px;text-align:center"><h2 style="color:#CF0B0C;margin-top:0">${title}</h2><p>${body}</p></div></body>`;
     res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'");
     if (!userId) return res.status(400).type('html').send(page('Invalid link', 'This unsubscribe link is invalid or has expired.'));
     await Profile.updateOne({ user: userId }, { 'preferences.nonEssentialEmails': false });

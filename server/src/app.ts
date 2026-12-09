@@ -79,7 +79,7 @@ export function createApp() {
 
   const spec = buildOpenApi('/api/v1');
   app.get('/api/docs.json', (_req, res) => res.json(spec));
-  app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(spec, { customSiteTitle: 'LifeDrop API' }));
+  app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(spec, { customSiteTitle: 'Dhaanam API' }));
 
   app.use(notFound);
   app.use(errorHandler);

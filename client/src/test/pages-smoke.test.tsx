@@ -73,8 +73,8 @@ import * as A3 from '@/pages/admin/pages3';
 
 const cases: [string, React.ComponentType, string, RegExp | string][] = [
   ['home', HomePage, '/', /Give blood. Give hope/i],
-  ['about', AboutPage, '/', 'About LifeDrop'],
-  ['how it works', HowItWorksPage, '/', 'How LifeDrop works'],
+  ['about', AboutPage, '/', 'About Dhaanam'],
+  ['how it works', HowItWorksPage, '/', 'How Dhaanam works'],
   ['faq', FaqPage, '/', 'Frequently asked questions'],
   ['privacy', PrivacyPage, '/', 'Privacy policy'],
   ['terms', TermsPage, '/', /Terms & conditions/],

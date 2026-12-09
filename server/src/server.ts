@@ -29,7 +29,7 @@ async function main() {
   if (env.RUN_WORKERS === 'true') await startWorkers().catch((e) => logger.error({ err: e.message }, 'workers failed to start (is Redis up?)'));
 
   const app = createApp();
-  const server = app.listen(env.PORT, () => logger.info(`LifeDrop API listening on :${env.PORT}`));
+  const server = app.listen(env.PORT, () => logger.info(`Dhaanam API listening on :${env.PORT}`));
 
   let closing = false;
   const shutdown = async (signal: string) => {

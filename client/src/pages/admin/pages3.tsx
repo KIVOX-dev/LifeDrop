@@ -49,7 +49,7 @@ export function AdminAnalytics() {
         <Block title="Blood group distribution"><Donut data={d?.bloodGroupDistribution ?? []} label="Donors by blood group" /></Block>
         <Block title="Certificate outcomes"><Donut data={d ? [{ name: 'Approved', value: d.certificates.approved }, { name: 'Rejected', value: d.certificates.rejected }, { name: 'Pending', value: d.certificates.pending }] : []} label="Certificate outcomes" /></Block>
         <Block title="Top cities"><HBars data={d?.geographicDistribution.cities ?? []} /></Block>
-        <Block title="Top states"><HBars data={d?.geographicDistribution.states ?? []} color="#B91C35" /></Block>
+        <Block title="Top states"><HBars data={d?.geographicDistribution.states ?? []} color="#CF0B0C" /></Block>
         <Block title="Requirements by blood group"><HBars data={d?.requirements.byBloodGroup ?? []} color="#D97706" /></Block>
         <Block title="Requirements by status"><Donut data={d?.requirements.byStatus ?? []} label="Requirements by status" /></Block>
         <Block title="Email delivery status"><Donut data={d?.emails.byStatus ?? []} label="Email status" /></Block>

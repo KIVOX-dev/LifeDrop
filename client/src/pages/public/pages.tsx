@@ -18,10 +18,10 @@ export { HomePage } from './home';
 
 /* ---------------------------------- static pages ---------------------------------- */
 export function AboutPage() {
-  useSeo('About us', 'Learn about LifeDrop, a transparent platform that connects volunteer blood donors with verified requirements.');
+  useSeo('About us', 'Learn about Dhaanam, a transparent platform that connects volunteer blood donors with verified requirements.');
   return (
     <>
-      <PageHero title="About LifeDrop" subtitle="We make it easier for volunteers and hospitals to find each other — and for donors to be thanked." />
+      <PageHero title="About Dhaanam" subtitle="We make it easier for volunteers and hospitals to find each other — and for donors to be thanked." />
       <div className="container grid max-w-5xl gap-6 py-12 md:grid-cols-3">
         {[
           [<HeartHandshake key="1" />, 'Our mission', 'Reduce the time between a hospital’s request and a willing donor’s response, with a platform that is transparent and respectful of privacy.'],
@@ -47,10 +47,10 @@ export function AboutPage() {
 }
 
 export function HowItWorksPage() {
-  useSeo('How it works', 'From registration to certificate verification and rewards — see how LifeDrop works.');
+  useSeo('How it works', 'From registration to certificate verification and rewards — see how Dhaanam works.');
   return (
     <>
-      <PageHero title="How LifeDrop works" subtitle="A clear, four-step journey for donors." />
+      <PageHero title="How Dhaanam works" subtitle="A clear, four-step journey for donors." />
       <div className="container max-w-3xl py-12">
         <ol className="space-y-5">
           {STEPS.map((s, i) => (
@@ -60,7 +60,7 @@ export function HowItWorksPage() {
             </li>
           ))}
         </ol>
-        <Card className="mt-8 border-amber-200 bg-warning-soft p-5 text-sm"><strong>Important:</strong> LifeDrop does not provide medical advice. Whether you can donate, and whether your blood suits a patient, is decided only by the hospital or blood bank. The three-month follow-up email is a reminder to ask them — not an eligibility decision.</Card>
+        <Card className="mt-8 border-amber-200 bg-warning-soft p-5 text-sm"><strong>Important:</strong> Dhaanam does not provide medical advice. Whether you can donate, and whether your blood suits a patient, is decided only by the hospital or blood bank. The three-month follow-up email is a reminder to ask them — not an eligibility decision.</Card>
         <div className="mt-8 text-center"><Button asChild size="lg"><Link to="/register">Get started</Link></Button></div>
       </div>
     </>
@@ -68,7 +68,7 @@ export function HowItWorksPage() {
 }
 
 export function FaqPage() {
-  useSeo('FAQ', 'Answers to common questions about registering, certificates, points, privacy and eligibility on LifeDrop.');
+  useSeo('FAQ', 'Answers to common questions about registering, certificates, points, privacy and eligibility on Dhaanam.');
   return (
     <>
       <PageHero title="Frequently asked questions" />
@@ -86,8 +86,8 @@ const Legal = ({ title, sections }: { title: string; sections: [string, string][
     </div>
   </>
 );
-export const PrivacyPage = () => { useSeo('Privacy policy', 'How LifeDrop collects, uses and protects your personal data.'); return <Legal title="Privacy policy" sections={PRIVACY_SECTIONS} />; };
-export const TermsPage = () => { useSeo('Terms & conditions', 'Terms of use for the LifeDrop blood donation platform.'); return <Legal title="Terms & conditions" sections={TERMS_SECTIONS} />; };
+export const PrivacyPage = () => { useSeo('Privacy policy', 'How Dhaanam collects, uses and protects your personal data.'); return <Legal title="Privacy policy" sections={PRIVACY_SECTIONS} />; };
+export const TermsPage = () => { useSeo('Terms & conditions', 'Terms of use for the Dhaanam blood donation platform.'); return <Legal title="Terms & conditions" sections={TERMS_SECTIONS} />; };
 
 /* --------------------------------- requirements --------------------------------- */
 export function RequirementsPage() {
@@ -126,7 +126,7 @@ export function RequirementsPage() {
 
 /* ---------------------------------- leaderboard ---------------------------------- */
 export function LeaderboardPage() {
-  useSeo('Leaderboard', 'Top blood donors on LifeDrop ranked by verified donation points.');
+  useSeo('Leaderboard', 'Top blood donors on Dhaanam ranked by verified donation points.');
   const [period, setPeriod] = useState<'' | 'monthly' | 'yearly'>('');
   const [group, setGroup] = useState('');
   const [city, setCity] = useState('');
@@ -173,7 +173,7 @@ const contactSchema = z.object({
 });
 
 export function ContactPage() {
-  useSeo('Contact us', 'Get in touch with the LifeDrop team.');
+  useSeo('Contact us', 'Get in touch with the Dhaanam team.');
   const info = useFetch(() => get('/public/stats'), []);
   const [done, setDone] = useState(false);
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm({ resolver: zodResolver(contactSchema) });

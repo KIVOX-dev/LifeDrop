@@ -124,7 +124,7 @@ router.get(
       PointsTransaction.find({ user: id }).lean(),
       Notification.find({ user: id }).lean(),
     ]);
-    res.setHeader('Content-Disposition', 'attachment; filename="lifedrop-my-data.json"');
+    res.setHeader('Content-Disposition', 'attachment; filename="dhaanam-my-data.json"');
     ok(res, { exportedAt: new Date(), user, profile, donations, points, notifications });
   }),
 );

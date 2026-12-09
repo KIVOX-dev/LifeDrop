@@ -326,7 +326,7 @@ export function ProfilePage() {
       {tab === 'account' && (
         <div className="max-w-3xl space-y-4">
           <Card className="p-6"><h2 className="font-semibold">Download my data</h2><p className="mt-1 text-sm text-muted-foreground">Get a JSON copy of your profile, donations, points and notifications.</p>
-            <Button className="mt-3" variant="outline" onClick={async () => { try { const r = await api.get('/donors/my-data'); const blob = new Blob([JSON.stringify(r.data.data, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'lifedrop-my-data.json'; a.click(); URL.revokeObjectURL(a.href); } catch (e) { toast.error(errorMessage(e)); } }}>Download JSON</Button></Card>
+            <Button className="mt-3" variant="outline" onClick={async () => { try { const r = await api.get('/donors/my-data'); const blob = new Blob([JSON.stringify(r.data.data, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'dhaanam-my-data.json'; a.click(); URL.revokeObjectURL(a.href); } catch (e) { toast.error(errorMessage(e)); } }}>Download JSON</Button></Card>
           <Card className="border-destructive/30 p-6"><h2 className="font-semibold text-destructive">Delete my account</h2>
             {user.deletionRequestedAt ? (<><p className="mt-1 text-sm text-muted-foreground">Deletion requested on {fmtDate(user.deletionRequestedAt)}. An administrator will process it.</p><Button className="mt-3" variant="outline" onClick={async () => { await del('/donors/deletion-request'); toast.success('Request cancelled'); void reload(); }}>Cancel request</Button></>)
               : (<><p className="mt-1 text-sm text-muted-foreground">Sends a request to administrators, who will erase your personal data and certificates.</p><Button className="mt-3" variant="destructive" onClick={() => setDelOpen(true)}>Request deletion</Button></>)}
@@ -343,7 +343,7 @@ export function ProfilePage() {
 /* -------------------------------------- assistant -------------------------------------- */
 export function DonorAssistant() {
   useSeo('Help assistant');
-  const [msgs, setMsgs] = useState<{ role: 'user' | 'assistant'; content: string }[]>([{ role: 'assistant', content: 'Hi! Ask me how LifeDrop works, how to upload a certificate, or about the donation process in general. I can’t give medical advice.' }]);
+  const [msgs, setMsgs] = useState<{ role: 'user' | 'assistant'; content: string }[]>([{ role: 'assistant', content: 'Hi! Ask me how Dhaanam works, how to upload a certificate, or about the donation process in general. I can’t give medical advice.' }]);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const send = async () => {
@@ -359,7 +359,7 @@ export function DonorAssistant() {
   };
   return (
     <>
-      <PageHeader title="Help assistant" description="Answers come from approved LifeDrop information only." />
+      <PageHeader title="Help assistant" description="Answers come from approved Dhaanam information only." />
       <Card className="flex h-[60vh] max-w-3xl flex-col">
         <div className="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
           {msgs.map((m, i) => <div key={i} className={cn('max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2 text-sm', m.role === 'user' ? 'ml-auto bg-primary text-white' : 'bg-muted')}>{m.content}</div>)}

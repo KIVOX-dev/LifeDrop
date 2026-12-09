@@ -1,11 +1,11 @@
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { EmptyState } from '@/components/ui/data';
 
-export const PALETTE = ['#B91C35', '#334155', '#D97706', '#15803D', '#7C3AED', '#0E7490', '#DB2777', '#64748B'];
+export const PALETTE = ['#CF0B0C', '#334155', '#D97706', '#15803D', '#7C3AED', '#0E7490', '#DB2777', '#64748B'];
 
 const axis = { fontSize: 12, fill: '#64748B' };
 
-export function MonthlyBars({ data, name = 'Count', color = '#B91C35' }: { data: { month: string; count: number }[]; name?: string; color?: string }) {
+export function MonthlyBars({ data, name = 'Count', color = '#CF0B0C' }: { data: { month: string; count: number }[]; name?: string; color?: string }) {
   if (!data.length) return <EmptyState title="No data for this period" />;
   return (
     <div className="h-64" role="img" aria-label={`${name} by month bar chart`}>
@@ -35,7 +35,7 @@ export function TwoLines({ a, b, aName, bName }: { a: { month: string; count: nu
           <YAxis allowDecimals={false} tick={axis} tickLine={false} axisLine={false} />
           <Tooltip />
           <Legend />
-          <Line type="monotone" dataKey={aName} stroke="#B91C35" strokeWidth={2.5} dot={{ r: 3 }} />
+          <Line type="monotone" dataKey={aName} stroke="#CF0B0C" strokeWidth={2.5} dot={{ r: 3 }} />
           <Line type="monotone" dataKey={bName} stroke="#334155" strokeWidth={2.5} dot={{ r: 3 }} />
         </LineChart>
       </ResponsiveContainer>

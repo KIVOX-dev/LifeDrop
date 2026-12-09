@@ -2,7 +2,7 @@
   "name": "lifedrop",
   "private": true,
   "version": "1.0.0",
-  "description": "LifeDrop - Blood donation management platform",
+  "description": "Dhaanam - Blood donation management platform",
   "scripts": {
     "setup:env": "node scripts/generate-env.js",
     "install:all": "npm --prefix server ci && npm --prefix client ci",

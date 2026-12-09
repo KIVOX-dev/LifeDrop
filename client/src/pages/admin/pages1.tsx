@@ -99,7 +99,7 @@ export function CsvButton({ type, from, to, label = 'Export CSV' }: { type: stri
       try {
         const r = await api.get('/admin/reports', { params: { type, format: 'csv', ...(from && { from }), ...(to && { to }) }, responseType: 'blob' });
         const url = URL.createObjectURL(r.data);
-        const a = document.createElement('a'); a.href = url; a.download = `lifedrop-${type}.csv`; a.click(); URL.revokeObjectURL(url);
+        const a = document.createElement('a'); a.href = url; a.download = `dhaanam-${type}.csv`; a.click(); URL.revokeObjectURL(url);
       } catch (e) { toast.error(errorMessage(e, 'Export failed')); } finally { setBusy(false); }
     }}>{label}</Button>
   );

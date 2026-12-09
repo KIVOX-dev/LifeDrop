@@ -1,4 +1,4 @@
-import { Bell, Droplet, LogOut, Menu } from 'lucide-react';
+import { Bell, LogOut, Menu } from 'lucide-react';
 import { ReactNode, useEffect, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -7,13 +7,11 @@ import { api } from '@/lib/api';
 import { cn, initials } from '@/lib/utils';
 import { Role, useAuth } from '@/store/auth';
 
-export function Logo({ className, light }: { className?: string; light?: boolean }) {
-  return (
-    <span className={cn('inline-flex items-center gap-2.5 font-display text-[1.35rem]', light ? 'text-cream' : 'text-ink', className)}>
-      <span className={cn('grid h-8 w-8 place-items-center rounded-sm', light ? 'bg-cream text-primary' : 'bg-primary text-cream')}><Droplet className="h-4 w-4 fill-current" aria-hidden /></span>
-      LifeDrop
-    </span>
-  );
+/** The Dhaanam logo. `nav` is the mark with the wordmark; `full` adds the tagline; `stacked` is the square lock-up. */
+export function Logo({ className, variant = 'nav' }: { className?: string; light?: boolean; variant?: 'nav' | 'full' | 'stacked' }) {
+  const src = { nav: '/dhaanam-logo-nav.png', full: '/dhaanam-logo.png', stacked: '/dhaanam-stacked.png' }[variant];
+  const size = { nav: 'h-11', full: 'h-16', stacked: 'h-28' }[variant];
+  return <img src={src} alt="Dhaanam" className={cn('w-auto select-none', size, className)} draggable={false} />;
 }
 
 /* ---------------------------------- guards ---------------------------------- */
@@ -58,7 +56,7 @@ export function PublicLayout() {
 
       <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3">
         <div className="pointer-events-auto mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 rounded-full border bg-white/90 pl-5 pr-2 shadow-card backdrop-blur-xl">
-          <Link to="/" aria-label="LifeDrop home"><Logo /></Link>
+          <Link to="/" aria-label="Dhaanam home"><Logo /></Link>
           <nav className="hidden h-full items-center gap-1 lg:flex" aria-label="Main">
             {desktopLinks.map(([to, label]) => <NavLink key={to} to={to} className={link}>{label}</NavLink>)}
           </nav>
@@ -68,7 +66,7 @@ export function PublicLayout() {
             ) : (
               <>
                 <Link to="/login" className="hidden h-11 items-center rounded-full px-4 text-sm font-semibold text-ink/80 hover:bg-accent sm:inline-flex">Log in</Link>
-                <Link to="/register" className="hidden h-11 items-center rounded-full bg-[linear-gradient(135deg,#A3132B,#DB2F25_60%,#F2711C)] px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90 sm:inline-flex">Become a donor</Link>
+                <Link to="/register" className="hidden h-11 items-center rounded-full bg-[linear-gradient(135deg,#A30809,#CF0B0C_55%,#F2611C)] px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90 sm:inline-flex">Become a donor</Link>
               </>
             )}
             <button className="grid h-11 w-11 place-items-center rounded-full bg-accent text-primary lg:hidden" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen((o) => !o)}><Burger open={open} /></button>
@@ -98,9 +96,9 @@ export function PublicLayout() {
       <footer className="border-t bg-white text-ink/70">
         <div className="container grid grid-cols-2 gap-8 py-10 md:grid-cols-5 md:py-14">
           <div className="col-span-2">
-            <Logo />
-            <p className="mt-5 max-w-sm text-lg font-medium leading-relaxed text-ink">Be the reason someone gets a tomorrow.</p>
-            <p className="mt-4 max-w-sm text-sm text-muted-foreground">LifeDrop never decides medical eligibility — qualified medical staff always do.</p>
+            <Logo variant="full" />
+            <p className="mt-4 max-w-sm text-sm text-muted-foreground"><span lang="ta">தானம்</span> (Dhaanam) means giving. A non-profit, volunteer initiative, free for donors and hospitals.</p>
+            <p className="mt-4 max-w-sm text-sm text-muted-foreground">Dhaanam never decides medical eligibility — qualified medical staff always do.</p>
           </div>
           {([
             ['Platform', [['/requirements', 'Blood requirements'], ['/leaderboard', 'Leaderboard'], ['/how-it-works', 'How it works']]],
@@ -113,7 +111,7 @@ export function PublicLayout() {
             </div>
           ))}
         </div>
-        <div className="border-t"><div className="container py-5 text-xs text-muted-foreground">© {new Date().getFullYear()} LifeDrop · Donate blood, save lives.</div></div>
+        <div className="border-t"><div className="container py-5 text-xs text-muted-foreground">© {new Date().getFullYear()} Dhaanam · Donate blood, save lives.</div></div>
       </footer>
     </div>
   );

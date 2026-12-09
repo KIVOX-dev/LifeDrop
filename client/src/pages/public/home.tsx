@@ -8,7 +8,7 @@ import { useFetch, useSeo } from '@/lib/hooks';
 import { cn, daysLeft } from '@/lib/utils';
 import { useAuth } from '@/store/auth';
 
-const GRADIENT = 'bg-[linear-gradient(135deg,#A3132B_0%,#DB2F25_55%,#F2711C_100%)]';
+const GRADIENT = 'bg-[linear-gradient(135deg,#A30809_0%,#CF0B0C_50%,#F2611C_100%)]';
 /** The original crimson-to-orange colours, slowly drifting (see .live-red in index.css). */
 const RED_BASE = 'live-red';
 
@@ -31,7 +31,7 @@ const FLOWS: { icon: ReactNode; title: string; steps: [string, string][]; note: 
   {
     icon: <Hospital />, title: 'I am a hospital or blood bank',
     steps: [['Talk to our team', 'Tell us about your hospital or blood bank.'], ['We verify you', 'Requirements are checked before they are published.'], ['Publish a requirement', 'Matching donors are alerted with your address and contact.'], ['Watch delivery', 'See which alerts were delivered, donor by donor.']],
-    note: 'Free to use. LifeDrop never charges hospitals or donors.', cta: { to: '/contact', label: 'Talk to our team' },
+    note: 'Free to use. Dhaanam never charges hospitals or donors.', cta: { to: '/contact', label: 'Talk to our team' },
   },
 ];
 
@@ -48,7 +48,7 @@ const canDonate = (d: Group, r: Group) => {
 const DAY: { title: string; sub: string; icon: ReactNode; tips: string[] }[] = [
   { title: 'The day before', sub: 'Get ready', icon: <Moon />, tips: ['Sleep well', 'Drink plenty of fluids', 'Eat proper, iron-rich meals', 'Note any medication or recent illness'] },
   { title: 'Donation day', sub: 'At the hospital', icon: <Hospital />, tips: ['Carry a valid photo ID', 'Eat a meal and drink water first', 'A quick health screening comes first', 'Ask for your donation certificate'] },
-  { title: 'Afterwards', sub: 'Recover', icon: <Coffee />, tips: ['Rest, have a snack and hydrate', 'Skip heavy exercise for the day', 'Follow the blood bank’s instructions', 'Upload your certificate on LifeDrop'] },
+  { title: 'Afterwards', sub: 'Recover', icon: <Coffee />, tips: ['Rest, have a snack and hydrate', 'Skip heavy exercise for the day', 'Follow the blood bank’s instructions', 'Upload your certificate on Dhaanam'] },
 ];
 
 /* ------------------------------------------------------------------ pieces */
@@ -81,7 +81,7 @@ function Tiles() {
   return (
     <section className="section">
       <div className="container max-w-6xl">
-        <Title eyebrow="Who we are" sub="Most people come to LifeDrop at a stressful moment. This is what it helps with, and just as important, what it does not do.">Why people use LifeDrop</Title>
+        <Title eyebrow="Who we are" sub="Most people come to Dhaanam at a stressful moment. This is what it helps with, and just as important, what it does not do.">Why people use Dhaanam</Title>
         <Reveal stagger className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {/* alerts: the big one */}
           <article className={cn('relative flex flex-col justify-between overflow-hidden rounded-3xl p-7 text-white shadow-float md:col-span-2 lg:row-span-2', RED_BASE)}>
@@ -207,7 +207,7 @@ function Impact({ donors, donations, points }: { donors?: number; donations?: nu
   return (
     <section className="pb-14">
       <div className="container max-w-5xl">
-        <Title eyebrow="Our impact" sub={started ? 'Real numbers from the platform. They update automatically.' : undefined}>{started ? 'What LifeDrop has done so far' : 'Just getting started'}</Title>
+        <Title eyebrow="Our impact" sub={started ? 'Real numbers from the platform. They update automatically.' : undefined}>{started ? 'What Dhaanam has done so far' : 'Just getting started'}</Title>
         {started ? (
           <Reveal as="dl" stagger className="grid grid-cols-3 gap-3 md:gap-5">
             {([[donors, 'Donors registered'], [donations, 'Donations verified'], [points, 'Points awarded']] as [number | undefined, string][]).map(([n, l]) => (
@@ -219,7 +219,7 @@ function Impact({ donors, donations, points }: { donors?: number; donations?: nu
           </Reveal>
         ) : (
           <Reveal className="card mx-auto max-w-2xl rounded-2xl p-6 text-center">
-            <p className="text-muted-foreground">LifeDrop is beginning in Coimbatore. Early donors help shape how it grows, and the first verified numbers will appear here as people join.</p>
+            <p className="text-muted-foreground">Dhaanam is beginning in Coimbatore. Early donors help shape how it grows, and the first verified numbers will appear here as people join.</p>
             <Link to="/register" className="mt-4 inline-flex items-center gap-2 font-semibold text-primary hover:underline">Be among the first donors <ArrowRight className="h-4 w-4" aria-hidden /></Link>
           </Reveal>
         )}
@@ -234,7 +234,7 @@ function Promise() {
       <div className="container max-w-5xl">
         <Reveal stagger className="grid gap-4 md:grid-cols-2">
           <div className="card rounded-2xl p-6">
-            <h3 className="font-head text-xl uppercase tracking-wide">LifeDrop does not</h3>
+            <h3 className="font-head text-xl uppercase tracking-wide">Dhaanam does not</h3>
             <ul className="mt-4 space-y-3 text-sm">
               {DOES_NOT.map((d) => <li key={d} className="flex gap-3"><span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border border-primary/40 text-xs text-primary" aria-hidden>✕</span>{d}</li>)}
             </ul>
@@ -242,7 +242,7 @@ function Promise() {
           <div className="flex flex-col justify-between gap-6 rounded-2xl bg-accent p-6">
             <div>
               <h3 className="flex items-center gap-2 font-head text-xl uppercase tracking-wide text-primary"><Phone className="h-5 w-5" aria-hidden />In an emergency</h3>
-              <p className="mt-4 leading-relaxed text-ink/80">In a medical emergency, contact the hospital or emergency services first. Use LifeDrop alongside them, never instead.</p>
+              <p className="mt-4 leading-relaxed text-ink/80">In a medical emergency, contact the hospital or emergency services first. Use Dhaanam alongside them, never instead.</p>
             </div>
             <div className="rounded-xl bg-white p-4 text-sm"><p className="font-semibold">A non-profit, volunteer initiative</p><p className="mt-1 text-muted-foreground">Free for donors and hospitals. Blood donation is voluntary and unpaid, so never pay anyone for blood.</p></div>
           </div>
@@ -256,8 +256,8 @@ function Flows() {
   return (
     <section className="section border-t bg-white">
       <div className="container max-w-6xl">
-        <Title eyebrow="How it works" sub="Three things people come here to do. Each one below shows how it works today.">How LifeDrop works</Title>
-        <Reveal as="div" stagger tabIndex={0} aria-label="Ways to use LifeDrop" className="rail md:grid md:grid-cols-3 md:gap-5">
+        <Title eyebrow="How it works" sub="Three things people come here to do. Each one below shows how it works today.">How Dhaanam works</Title>
+        <Reveal as="div" stagger tabIndex={0} aria-label="Ways to use Dhaanam" className="rail md:grid md:grid-cols-3 md:gap-5">
           {FLOWS.map((f) => (
             <div key={f.title} className="flex flex-col rounded-2xl border bg-background p-5">
               <span className={cn('mx-auto grid h-12 w-12 place-items-center rounded-xl text-white [&>svg]:h-5 [&>svg]:w-5', GRADIENT)} aria-hidden>{f.icon}</span>
@@ -372,7 +372,7 @@ function BloodCompatibility() {
           </table>
         </div>
 
-        <p className="mt-4 flex gap-2 rounded-xl bg-amber-50 p-3 text-xs leading-relaxed text-amber-900"><Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />General guidance for red blood cell donations only. Plasma and platelets follow different rules. LifeDrop does not decide compatibility or eligibility: hospitals cross-match blood, and medical staff always make the final call.</p>
+        <p className="mt-4 flex gap-2 rounded-xl bg-amber-50 p-3 text-xs leading-relaxed text-amber-900"><Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />General guidance for red blood cell donations only. Plasma and platelets follow different rules. Dhaanam does not decide compatibility or eligibility: hospitals cross-match blood, and medical staff always make the final call.</p>
       </div>
     </section>
   );
@@ -401,7 +401,7 @@ function MobileBar({ to, label }: { to: string; label: string }) {
 }
 
 export function HomePage() {
-  useSeo('LifeDrop – Donate blood, save lives', 'Register as a blood donor, respond to verified blood requirements, upload donation certificates and earn recognition on the LifeDrop leaderboard.');
+  useSeo('Dhaanam – Donate blood, save lives', 'Register as a blood donor, respond to verified blood requirements, upload donation certificates and earn recognition on the Dhaanam leaderboard.');
   const { user } = useAuth();
   const stats = useFetch(() => get('/public/stats'), []);
   const s = stats.data;
@@ -420,7 +420,7 @@ export function HomePage() {
               <span className="block">Give blood. Give hope.</span>
               <span className="block text-white/90">Blood donor connections in Coimbatore</span>
             </h1>
-            <p className="mt-5 max-w-2xl text-sm leading-relaxed text-white/85 sm:text-base">LifeDrop is a non-profit initiative that connects volunteer blood donors with verified requirements from hospitals and blood banks. We are not a blood bank, we never charge anyone, and medical staff always decide who can donate.</p>
+            <p className="mt-5 max-w-2xl text-sm leading-relaxed text-white/85 sm:text-base">Dhaanam is a non-profit initiative that connects volunteer blood donors with verified requirements from hospitals and blood banks. We are not a blood bank, we never charge anyone, and medical staff always decide who can donate.</p>
             <div className="mt-7 flex w-full max-w-md flex-col gap-3 sm:flex-row sm:justify-center">
               <Link to={cta.to} className="press inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white/15 px-7 text-sm font-semibold ring-1 ring-white/40 backdrop-blur hover:bg-white/25">{cta.label}</Link>
               <Link to="/requirements" className="press inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-7 text-sm font-semibold text-primary shadow-lg">See who needs blood<ArrowRight className="h-4 w-4" aria-hidden /></Link>
@@ -444,7 +444,7 @@ export function HomePage() {
       <section className="px-3 pb-10 sm:px-4">
         <Reveal className={cn('relative mx-auto max-w-5xl overflow-hidden rounded-[1.75rem] px-6 py-12 text-center text-white', RED_BASE)}>
           <div className="relative">
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-white/75">One platform. Many moments of care.</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-white/75">Be the reason someone lives.</p>
             <h2 className="mx-auto mt-3 max-w-2xl font-head text-3xl uppercase leading-tight tracking-wide md:text-5xl">Be someone’s second chance</h2>
             <p className="mx-auto mt-3 max-w-md text-sm text-white/85">It takes about two minutes to join, and it is always free.</p>
             <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">

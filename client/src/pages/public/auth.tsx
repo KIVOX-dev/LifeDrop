@@ -17,7 +17,7 @@ function AuthFrame({ title, subtitle, children, footer }: { title: string; subti
   return (
     <div className="grid min-h-screen place-items-center px-4 pb-8 pt-20">
       <div className="w-full max-w-md">
-        <div className="mb-4 text-center"><Link to="/" className="inline-block"><Logo /></Link></div>
+        <div className="mb-4 text-center"><Link to="/" className="inline-block"><Logo variant="stacked" /></Link></div>
         <Card className="enter border-t-4 border-t-primary p-5 sm:p-6">
           <h1 className="font-display text-2xl">{title}</h1>
           {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
@@ -30,7 +30,7 @@ function AuthFrame({ title, subtitle, children, footer }: { title: string; subti
 }
 
 export function LoginPage() {
-  useSeo('Log in', 'Log in to your LifeDrop donor or admin account.');
+  useSeo('Log in', 'Log in to your Dhaanam donor or admin account.');
   const { login } = useAuth();
   const navigate = useNavigate();
   const loc = useLocation() as { state?: { from?: string } };
@@ -38,7 +38,7 @@ export function LoginPage() {
   const [error, setError] = useState('');
 
   return (
-    <AuthFrame title="Welcome back" subtitle="Log in to continue." footer={<>New to LifeDrop? <Link className="font-semibold text-primary" to="/register">Become a donor</Link></>}>
+    <AuthFrame title="Welcome back" subtitle="Log in to continue." footer={<>New to Dhaanam? <Link className="font-semibold text-primary" to="/register">Become a donor</Link></>}>
       <form
         noValidate
         className="space-y-4"
@@ -73,7 +73,7 @@ const REGISTER_STEPS: { title: string; hint: string; fields: (keyof RegisterForm
 const LAST_STEP = REGISTER_STEPS.length - 1;
 
 export function RegisterPage() {
-  useSeo('Become a donor', 'Register as a blood donor on LifeDrop and get notified about verified blood requirements.');
+  useSeo('Become a donor', 'Register as a blood donor on Dhaanam and get notified about verified blood requirements.');
   const { register: signUp } = useAuth();
   const navigate = useNavigate();
   const [error, setError] = useState('');
@@ -109,7 +109,7 @@ export function RegisterPage() {
     <div className="container max-w-5xl pb-10 pt-24">
       <div className="enter overflow-hidden rounded-2xl border shadow-float lg:grid lg:grid-cols-[18rem_1fr]">
         <aside className="on-red p-5 lg:flex lg:flex-col lg:p-7">
-          <h1 className="font-display text-2xl leading-tight lg:text-3xl">Become a LifeDrop donor</h1>
+          <h1 className="font-display text-2xl leading-tight lg:text-3xl">Become a Dhaanam donor</h1>
           <p className="mt-2 text-sm text-white/80">Takes about two minutes. Your details stay private.</p>
           <ol className="mt-5 grid grid-cols-3 gap-2 lg:mt-8 lg:grid-cols-1 lg:gap-1">
             {REGISTER_STEPS.map((st, i) => (
@@ -130,7 +130,7 @@ export function RegisterPage() {
           <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/25" aria-hidden>
             <div className="h-full origin-left bg-white transition-transform duration-500 ease-fluid" style={{ transform: `scaleX(${(step + 1) / REGISTER_STEPS.length})` }} />
           </div>
-          <p className="mt-auto hidden pt-8 text-xs text-white/70 lg:block">LifeDrop never decides medical eligibility. Qualified medical staff always do.</p>
+          <p className="mt-auto hidden pt-8 text-xs text-white/70 lg:block">Dhaanam never decides medical eligibility. Qualified medical staff always do.</p>
         </aside>
 
         <form
@@ -209,9 +209,9 @@ export function RegisterPage() {
           </fieldset>
 
           <div className="space-y-3 rounded-lg bg-muted/60 p-4 text-sm">
-            <label className="flex items-start gap-3"><input type="checkbox" className="mt-1 h-4 w-4 accent-primary" {...register('acceptPrivacy')} /><span>I have read and accept the <Link target="_blank" className="font-semibold text-primary underline" to="/privacy">Privacy Policy</Link> and consent to LifeDrop processing my personal and blood group information.</span></label>
+            <label className="flex items-start gap-3"><input type="checkbox" className="mt-1 h-4 w-4 accent-primary" {...register('acceptPrivacy')} /><span>I have read and accept the <Link target="_blank" className="font-semibold text-primary underline" to="/privacy">Privacy Policy</Link> and consent to Dhaanam processing my personal and blood group information.</span></label>
             {e.acceptPrivacy && <p role="alert" className="text-xs font-medium text-destructive">{e.acceptPrivacy.message}</p>}
-            <label className="flex items-start gap-3"><input type="checkbox" className="mt-1 h-4 w-4 accent-primary" {...register('acceptTerms')} /><span>I accept the <Link target="_blank" className="font-semibold text-primary underline" to="/terms">Terms &amp; Conditions</Link> and understand LifeDrop does not provide medical advice or eligibility decisions.</span></label>
+            <label className="flex items-start gap-3"><input type="checkbox" className="mt-1 h-4 w-4 accent-primary" {...register('acceptTerms')} /><span>I accept the <Link target="_blank" className="font-semibold text-primary underline" to="/terms">Terms &amp; Conditions</Link> and understand Dhaanam does not provide medical advice or eligibility decisions.</span></label>
             {e.acceptTerms && <p role="alert" className="text-xs font-medium text-destructive">{e.acceptTerms.message}</p>}
           </div>
           </div>

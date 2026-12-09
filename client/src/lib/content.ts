@@ -2,7 +2,7 @@ export const FAQS: { q: string; a: string }[] = [
   { q: 'Who can register as a donor?', a: 'Anyone aged 18 or over who wants to be notified about blood requirements can register. Registering does not mean you are medically eligible to donate — qualified medical staff decide that every time.' },
   { q: 'How do I earn reward points?', a: 'After you donate, upload your donation certificate (PDF, JPG or PNG up to 5 MB). Once an administrator verifies it you receive exactly 100 points. No points are given while a certificate is pending or if it is rejected.' },
   { q: 'Why was my certificate rejected?', a: 'The reason is shown in your dashboard and emailed to you — usually an unreadable image or missing details. You can upload a corrected certificate for the same donation date.' },
-  { q: 'Does LifeDrop tell me when I can donate again?', a: 'No. About three months after a verified donation we send a friendly reminder to check your eligibility with your blood bank or doctor. It is a reminder, not a medical decision.' },
+  { q: 'Does Dhaanam tell me when I can donate again?', a: 'No. About three months after a verified donation we send a friendly reminder to check your eligibility with your blood bank or doctor. It is a reminder, not a medical decision.' },
   { q: 'Is my blood group enough to know if I can help a patient?', a: 'No. Blood group matching is only used to decide which donors are notified. Compatibility and eligibility are always decided by the hospital or blood bank.' },
   { q: 'Who can see my personal information?', a: 'Only you and authorised administrators. On the public leaderboard you can choose to appear as “Anonymous donor”. Certificates are stored privately and only opened through short-lived secure links.' },
   { q: 'How do I stop receiving blood requirement emails?', a: 'Use the unsubscribe link in any email or switch off alerts in Profile → Notifications. Important account and security emails will still be sent.' },
@@ -36,8 +36,8 @@ export const PRIVACY_SECTIONS: [string, string][] = [
 ];
 
 export const TERMS_SECTIONS: [string, string][] = [
-  ['Using LifeDrop', 'LifeDrop is a platform that connects volunteer blood donors with blood requirements published by administrators. You must be 18 or older and provide accurate information.'],
-  ['No medical advice', 'Nothing on LifeDrop is medical advice. Eligibility to donate and compatibility with a recipient are decided only by qualified medical personnel at the hospital or blood bank.'],
+  ['Using Dhaanam', 'Dhaanam is a platform that connects volunteer blood donors with blood requirements published by administrators. You must be 18 or older and provide accurate information.'],
+  ['No medical advice', 'Nothing on Dhaanam is medical advice. Eligibility to donate and compatibility with a recipient are decided only by qualified medical personnel at the hospital or blood bank.'],
   ['Certificates and points', 'Only genuine donation certificates may be uploaded. Approved certificates earn 100 points each; pending or rejected certificates earn none. Fraudulent submissions lead to point reversal and account suspension.'],
   ['Voluntary donation', 'Blood donation is voluntary and unpaid. Points are recognition only and have no cash value.'],
   ['Accounts', 'Keep your password confidential. We may deactivate accounts that misuse the platform.'],

@@ -18,7 +18,7 @@ const schema = z.object({
 
   BREVO_API_KEY: z.string().optional(),
   BREVO_SENDER_EMAIL: z.string().optional(),
-  BREVO_SENDER_NAME: z.string().default('LifeDrop'),
+  BREVO_SENDER_NAME: z.string().default('Dhaanam'),
   BREVO_WEBHOOK_SECRET: z.string().optional(),
 
   B2_ENDPOINT: z.string().optional(),

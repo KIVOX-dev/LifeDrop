@@ -1,5 +1,5 @@
 /**
- * OpenAPI 3 description of the LifeDrop API, generated from a compact endpoint table so that every
+ * OpenAPI 3 description of the Dhaanam API, generated from a compact endpoint table so that every
  * route stays documented in one place. Served at /api/docs (UI) and /api/docs.json.
  */
 type Access = 'public' | 'user' | 'donor' | 'admin' | 'super';
@@ -133,7 +133,7 @@ export function buildOpenApi(serverUrl: string) {
   }
   return {
     openapi: '3.0.3',
-    info: { title: 'LifeDrop API', version: '1.0.0', description: 'Blood donation management platform. Success: `{success:true,data,meta?}`. Error: `{success:false,error:{code,message,details?}}`. All routes are prefixed with /api/v1.' },
+    info: { title: 'Dhaanam API', version: '1.0.0', description: 'Blood donation management platform. Success: `{success:true,data,meta?}`. Error: `{success:false,error:{code,message,details?}}`. All routes are prefixed with /api/v1.' },
     servers: [{ url: serverUrl }],
     tags: [...new Set(E.map((e) => e[2]))].map((name) => ({ name })),
     paths,
