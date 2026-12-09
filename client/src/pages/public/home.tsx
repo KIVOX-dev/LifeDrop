@@ -72,9 +72,9 @@ function Network() {
   const pts: [number, number][] = [[8, 30], [20, 70], [32, 20], [44, 82], [58, 14], [70, 66], [82, 28], [92, 76], [15, 48], [50, 50], [76, 48]];
   const links = [[0, 8], [8, 1], [0, 2], [2, 9], [9, 3], [2, 4], [4, 6], [9, 5], [5, 10], [10, 6], [6, 7], [5, 7], [1, 3], [8, 9], [9, 10]];
   return (
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full text-white" aria-hidden>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 h-full w-full text-white/70" aria-hidden>
       {links.map(([a, b]) => <line key={`${a}-${b}`} x1={pts[a][0]} y1={pts[a][1]} x2={pts[b][0]} y2={pts[b][1]} stroke="currentColor" strokeOpacity=".22" strokeWidth=".25" vectorEffect="non-scaling-stroke" />)}
-      {pts.map(([x, y], i) => <circle key={i} cx={x} cy={y} r=".7" fill="currentColor" className="node" style={{ animationDelay: `${i * 0.35}s` }} />)}
+      {pts.map(([x, y], i) => <circle key={i} cx={x} cy={y} r=".55" fill="currentColor" className="node" style={{ animationDelay: `${i * 0.35}s` }} />)}
     </svg>
   );
 }
