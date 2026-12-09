@@ -50,34 +50,34 @@ export function PublicLayout() {
   useEffect(() => { setOpen(false); window.scrollTo(0, 0); }, [loc.pathname]);
   useEffect(() => { document.body.style.overflow = open ? 'hidden' : ''; return () => { document.body.style.overflow = ''; }; }, [open]);
   const dash = isAdmin ? '/admin' : '/dashboard';
-  const link = ({ isActive }: { isActive: boolean }) => cn('flex h-9 items-center rounded-full px-4 text-sm font-medium transition-colors duration-200', isActive ? 'bg-accent text-primary' : 'text-ink/70 hover:bg-accent/60 hover:text-ink');
+  const link = ({ isActive }: { isActive: boolean }) => cn('flex h-10 items-center rounded-full px-4 text-sm font-medium transition-colors duration-200', isActive ? 'bg-accent text-primary' : 'text-ink/70 hover:bg-accent/60 hover:text-ink');
 
   return (
     <div className="flex min-h-screen flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[70] focus:rounded-full focus:bg-white focus:px-4 focus:py-2">Skip to content</a>
 
       <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3">
-        <div className="pointer-events-auto mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 rounded-full border bg-white/90 pl-5 pr-2 shadow-card backdrop-blur-xl">
+        <div className="pointer-events-auto mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 rounded-full border bg-white/90 pl-5 pr-2 shadow-card backdrop-blur-xl">
           <Link to="/" aria-label="LifeDrop home"><Logo /></Link>
           <nav className="hidden h-full items-center gap-1 lg:flex" aria-label="Main">
             {desktopLinks.map(([to, label]) => <NavLink key={to} to={to} className={link}>{label}</NavLink>)}
           </nav>
           <div className="flex items-center gap-1.5">
             {user ? (
-              <Link to={dash} className="hidden h-10 items-center rounded-full bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-dark sm:inline-flex">Dashboard</Link>
+              <Link to={dash} className="hidden h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-dark sm:inline-flex">Dashboard</Link>
             ) : (
               <>
-                <Link to="/login" className="hidden h-10 items-center rounded-full px-4 text-sm font-semibold text-ink/80 hover:bg-accent sm:inline-flex">Log in</Link>
-                <Link to="/register" className="hidden h-10 items-center rounded-full bg-[linear-gradient(135deg,#A3132B,#DB2F25_60%,#F2711C)] px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90 sm:inline-flex">Become a donor</Link>
+                <Link to="/login" className="hidden h-11 items-center rounded-full px-4 text-sm font-semibold text-ink/80 hover:bg-accent sm:inline-flex">Log in</Link>
+                <Link to="/register" className="hidden h-11 items-center rounded-full bg-[linear-gradient(135deg,#A3132B,#DB2F25_60%,#F2711C)] px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90 sm:inline-flex">Become a donor</Link>
               </>
             )}
-            <button className="grid h-10 w-10 place-items-center rounded-full bg-accent text-primary lg:hidden" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen((o) => !o)}><Burger open={open} /></button>
+            <button className="grid h-11 w-11 place-items-center rounded-full bg-accent text-primary lg:hidden" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen((o) => !o)}><Burger open={open} /></button>
           </div>
         </div>
       </header>
 
       {/* mobile menu */}
-      <div className={cn('fixed inset-x-0 bottom-0 top-[4.75rem] z-30 overflow-y-auto bg-background transition-[opacity,visibility] duration-300 lg:hidden', open ? 'visible opacity-100' : 'invisible opacity-0')} aria-hidden={!open}>
+      <div className={cn('fixed inset-x-0 bottom-0 top-[5.25rem] z-30 overflow-y-auto bg-background transition-[opacity,visibility] duration-300 lg:hidden', open ? 'visible opacity-100' : 'invisible opacity-0')} aria-hidden={!open}>
         <nav className="container flex flex-col py-4" aria-label="Mobile">
           {publicLinks.map(([to, label]) => (
             <NavLink key={to} to={to} end={to === '/'} tabIndex={open ? 0 : -1} className={({ isActive }) => cn('border-b py-4 font-display text-3xl', isActive ? 'text-primary' : 'text-ink')}>

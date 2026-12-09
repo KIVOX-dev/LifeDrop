@@ -1,4 +1,4 @@
-import { ArrowRight, Bell, Check, ChevronDown, FileCheck2, HeartHandshake, Hospital, Info, Lock, Mail, Phone, ShieldCheck, Stethoscope, Trophy, Users } from 'lucide-react';
+import { ArrowRight, Bell, Check, Coffee, FileCheck2, HeartHandshake, Hospital, Info, Lock, Mail, Moon, Phone, ShieldCheck, Stethoscope, Trophy, Users } from 'lucide-react';
 import { ReactNode, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Requirement } from '@/components/shared/blocks';
@@ -9,21 +9,11 @@ import { cn, daysLeft } from '@/lib/utils';
 import { useAuth } from '@/store/auth';
 
 const GRADIENT = 'bg-[linear-gradient(135deg,#A3132B_0%,#DB2F25_55%,#F2711C_100%)]';
+/** The original crimson-to-orange colours, slowly drifting (see .live-red in index.css). */
+const RED_BASE = 'live-red';
 
-type Tab = 'all' | 'donors' | 'hospitals' | 'safety';
-const TABS: [Tab, string][] = [['all', 'All'], ['donors', 'For donors'], ['hospitals', 'For hospitals'], ['safety', 'Safety']];
-
-const TILES: { tab: Exclude<Tab, 'all'>; icon: ReactNode; title: string; text: string }[] = [
-  { tab: 'donors', icon: <HeartHandshake />, title: 'Become a donor', text: 'Register free with your blood group and city. You choose which emails you want and can pause them at any time.' },
-  { tab: 'donors', icon: <Bell />, title: 'Get matched alerts', text: 'When a verified requirement matches your blood group, you get the hospital, address, contact and deadline by email and in-app.' },
-  { tab: 'donors', icon: <FileCheck2 />, title: 'Upload your certificate', text: 'After you donate, upload the certificate you were given. A reviewer verifies it and tells you either way.' },
-  { tab: 'donors', icon: <Trophy />, title: 'Earn recognition', text: 'Each verified donation earns exactly 100 points and a place on the leaderboard. Points are recognition only, with no cash value.' },
-  { tab: 'hospitals', icon: <Hospital />, title: 'Publish a requirement', text: 'Share the blood group, units, address, deadline and a named contact. We verify it before it goes live.' },
-  { tab: 'hospitals', icon: <Mail />, title: 'Track every alert', text: 'See which donors were alerted and whether each email was delivered, so your team makes fewer phone calls.' },
-  { tab: 'safety', icon: <ShieldCheck />, title: 'Verified requests', text: 'Every requirement carries a hospital, full address, units needed and a named contact. Nothing is anonymous.' },
-  { tab: 'safety', icon: <Stethoscope />, title: 'Medical staff decide', text: 'Blood group only decides who is notified. Eligibility and compatibility are always decided by medical staff.' },
-  { tab: 'safety', icon: <Lock />, title: 'Private by design', text: 'Certificates sit in a private vault and open only through short-lived links. Hide yourself from the leaderboard whenever you like.' },
-];
+const ALERTS: [string, string][] = [['O+ needed · 2 units', 'City hospital, Coimbatore'], ['Deadline in 3 days', 'Contact person and phone included'], ['You replied: I can help', 'Hospital staff confirm eligibility']];
+const DELIVERY: [string, number, string][] = [['Delivered', 78, 'bg-primary'], ['Sent', 14, 'bg-primary/60'], ['Queued', 8, 'bg-primary/30']];
 
 const DOES_NOT = ['Store, own or supply blood', 'Operate a blood bank or collect blood', 'Guarantee that a donor or a unit of blood will be available', 'Decide whether a donor is medically suitable', 'Charge anyone, or take payment for blood', 'Replace hospitals, blood banks or emergency services'];
 
@@ -45,10 +35,10 @@ const FLOWS: { icon: ReactNode; title: string; steps: [string, string][]; note: 
   },
 ];
 
-const DAY = [
-  { title: 'The day before', tips: ['Sleep well', 'Drink plenty of fluids', 'Eat proper, iron-rich meals', 'Note any medication or recent illness'] },
-  { title: 'Donation day', tips: ['Carry a valid photo ID', 'Eat a meal and drink water first', 'A quick health screening comes first', 'Ask for your donation certificate'] },
-  { title: 'Afterwards', tips: ['Rest, have a snack and hydrate', 'Skip heavy exercise for the day', 'Follow the blood bank’s instructions', 'Upload your certificate on LifeDrop'] },
+const DAY: { title: string; sub: string; icon: ReactNode; tips: string[] }[] = [
+  { title: 'The day before', sub: 'Get ready', icon: <Moon />, tips: ['Sleep well', 'Drink plenty of fluids', 'Eat proper, iron-rich meals', 'Note any medication or recent illness'] },
+  { title: 'Donation day', sub: 'At the hospital', icon: <Hospital />, tips: ['Carry a valid photo ID', 'Eat a meal and drink water first', 'A quick health screening comes first', 'Ask for your donation certificate'] },
+  { title: 'Afterwards', sub: 'Recover', icon: <Coffee />, tips: ['Rest, have a snack and hydrate', 'Skip heavy exercise for the day', 'Follow the blood bank’s instructions', 'Upload your certificate on LifeDrop'] },
 ];
 
 /* ------------------------------------------------------------------ pieces */
@@ -67,48 +57,103 @@ function Title({ eyebrow, children, sub }: { eyebrow: string; children: ReactNod
   );
 }
 
-/** Soft network of connected points behind the hero. */
-function Network() {
-  const pts: [number, number][] = [[8, 30], [20, 70], [32, 20], [44, 82], [58, 14], [70, 66], [82, 28], [92, 76], [15, 48], [50, 50], [76, 48]];
-  const links = [[0, 8], [8, 1], [0, 2], [2, 9], [9, 3], [2, 4], [4, 6], [9, 5], [5, 10], [10, 6], [6, 7], [5, 7], [1, 3], [8, 9], [9, 10]];
-  return (
-    <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 h-full w-full text-white/70" aria-hidden>
-      {links.map(([a, b]) => <line key={`${a}-${b}`} x1={pts[a][0]} y1={pts[a][1]} x2={pts[b][0]} y2={pts[b][1]} stroke="currentColor" strokeOpacity=".22" strokeWidth=".25" vectorEffect="non-scaling-stroke" />)}
-      {pts.map(([x, y], i) => <circle key={i} cx={x} cy={y} r=".55" fill="currentColor" className="node" style={{ animationDelay: `${i * 0.35}s` }} />)}
-    </svg>
-  );
+function Tag({ children, light }: { children: ReactNode; light?: boolean }) {
+  return <span className={cn('inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em]', light ? 'bg-white/20 text-white' : 'bg-accent text-primary')}>{children}</span>;
 }
 
+function Icon({ children, light }: { children: ReactNode; light?: boolean }) {
+  return <span className={cn('grid h-11 w-11 shrink-0 place-items-center rounded-xl [&>svg]:h-5 [&>svg]:w-5', light ? 'bg-white text-primary' : cn(GRADIENT, 'text-white'))} aria-hidden>{children}</span>;
+}
+
+const cardBase = 'group relative flex flex-col overflow-hidden rounded-3xl border bg-white p-6 shadow-card transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-float';
+
 function Tiles() {
-  const [tab, setTab] = useState<Tab>('all');
-  const [open, setOpen] = useState<string | null>(null);
-  const shown = TILES.filter((t) => tab === 'all' || t.tab === tab);
   return (
     <section className="section">
-      <div className="container max-w-5xl">
-        <Title eyebrow="Who we are" sub="Most people come to LifeDrop at a stressful moment. These are the concrete things it helps with, and, just as important, what it does not do.">Why people use LifeDrop</Title>
-        <div className="mb-6 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Filter">
-          {TABS.map(([id, label]) => (
-            <button key={id} role="tab" aria-selected={tab === id} onClick={() => { setTab(id); setOpen(null); }}
-              className={cn('rounded-full border px-5 py-1.5 text-sm font-semibold transition-colors duration-200', tab === id ? 'border-primary bg-primary text-white' : 'bg-white hover:border-primary/40')}>{label}</button>
-          ))}
-        </div>
-        <ul key={tab} className="stagger in grid grid-cols-2 items-start gap-3 md:grid-cols-3 md:gap-4">
-          {shown.map((t) => {
-            const isOpen = open === t.title;
-            return (
-              <li key={t.title} className={cn('card overflow-hidden rounded-2xl transition-shadow duration-300', isOpen && 'shadow-float')}>
-                <button className="flex w-full flex-col items-center gap-3 p-4 text-center md:p-5" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : t.title)}>
-                  <span className={cn('grid h-12 w-12 place-items-center rounded-xl text-white transition-transform duration-300 [&>svg]:h-5 [&>svg]:w-5', GRADIENT, isOpen && 'scale-110')} aria-hidden>{t.icon}</span>
-                  <span className="flex items-center gap-1 text-sm font-semibold md:text-base">{t.title}<ChevronDown className={cn('h-4 w-4 transition-transform duration-300', isOpen && 'rotate-180')} aria-hidden /></span>
-                </button>
-                <div className={cn('grid transition-[grid-template-rows] duration-300', isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}>
-                  <p className="overflow-hidden px-4 text-sm leading-relaxed text-muted-foreground md:px-5"><span className="block pb-4">{t.text}</span></p>
+      <div className="container max-w-6xl">
+        <Title eyebrow="Who we are" sub="Most people come to LifeDrop at a stressful moment. This is what it helps with, and just as important, what it does not do.">Why people use LifeDrop</Title>
+        <Reveal stagger className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          {/* alerts: the big one */}
+          <article className={cn('relative flex flex-col justify-between overflow-hidden rounded-3xl p-7 text-white shadow-float md:col-span-2 lg:row-span-2', RED_BASE)}>
+              <div className="relative">
+              <div className="flex items-center gap-3"><Icon light><Bell /></Icon><Tag light>For donors</Tag></div>
+              <h3 className="mt-5 font-head text-3xl uppercase leading-tight tracking-wide">Alerts that reach the right people</h3>
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-white/85">When a verified requirement matches your blood group, you get the hospital, address, contact and deadline by email and in-app. Pause or unsubscribe whenever you like.</p>
+            </div>
+            <ul className="relative mt-7 space-y-2.5" aria-label="Example alerts">
+              {ALERTS.map(([t, d], k) => (
+                <li key={t} className="alert-in flex items-center gap-3 rounded-2xl bg-white p-3 text-ink shadow-lg" style={{ marginLeft: `${k * 1.25}rem` }}>
+                  <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-full text-white', GRADIENT)}><Bell className="h-4 w-4" aria-hidden /></span>
+                  <span className="min-w-0"><span className="block truncate text-sm font-semibold">{t}</span><span className="block truncate text-xs text-muted-foreground">{d}</span></span>
+                </li>
+              ))}
+              <li className="pt-1 text-xs text-white/70">Examples only, not real requests.</li>
+            </ul>
+          </article>
+
+          <article className={cardBase}>
+            <div className="flex items-center justify-between"><Icon><HeartHandshake /></Icon><Tag>Donors</Tag></div>
+            <h3 className="mt-5 text-lg font-semibold">Become a donor</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Register free with your blood group and city. You choose which emails you get.</p>
+          </article>
+
+          <article className={cardBase}>
+            <div className="flex items-center justify-between"><Icon><FileCheck2 /></Icon><Tag>Donors</Tag></div>
+            <h3 className="mt-5 text-lg font-semibold">Keep your certificate</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Upload it after you donate. A reviewer verifies it and tells you either way.</p>
+          </article>
+
+          <article className={cardBase}>
+            <div className="flex items-center justify-between"><Icon><Trophy /></Icon><Tag>Donors</Tag></div>
+            <p className="mt-5 font-head text-5xl text-primary">100</p>
+            <h3 className="text-lg font-semibold">Points per verified donation</h3>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Recognition only, with no cash value.</p>
+          </article>
+
+          <article className={cardBase}>
+            <div className="flex items-center justify-between"><Icon><Hospital /></Icon><Tag>Hospitals</Tag></div>
+            <h3 className="mt-5 text-lg font-semibold">Publish a requirement</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Share the group, units, address, deadline and a named contact. We verify it first.</p>
+          </article>
+
+          {/* delivery tracking */}
+          <article className={cn(cardBase, 'md:col-span-2')}>
+            <div className="flex items-center justify-between"><Icon><Mail /></Icon><Tag>Hospitals</Tag></div>
+            <h3 className="mt-5 text-lg font-semibold">See every alert, donor by donor</h3>
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">Know which donors were alerted and whether each email was delivered, so your team makes fewer phone calls.</p>
+            <div className="mt-5 space-y-2" aria-label="Example delivery status">
+              {DELIVERY.map(([l, v, c]) => (
+                <div key={l} className="flex items-center gap-3 text-xs">
+                  <span className="w-16 font-semibold">{l}</span>
+                  <span className="h-2 flex-1 overflow-hidden rounded-full bg-accent"><span className={cn('bar block h-full origin-left rounded-full', c)} style={{ width: `${v}%` }} /></span>
+                  <span className="w-8 text-right text-muted-foreground">{v}%</span>
                 </div>
-              </li>
-            );
-          })}
-        </ul>
+              ))}
+              <p className="text-[11px] text-muted-foreground">Example only.</p>
+            </div>
+          </article>
+
+          <article className={cardBase}>
+            <div className="flex items-center justify-between"><Icon><ShieldCheck /></Icon><Tag>Safety</Tag></div>
+            <h3 className="mt-5 text-lg font-semibold">Verified requests</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Every requirement names the hospital, address, units and a contact. Nothing is anonymous.</p>
+          </article>
+
+          <article className={cardBase}>
+            <div className="flex items-center justify-between"><Icon><Stethoscope /></Icon><Tag>Safety</Tag></div>
+            <h3 className="mt-5 text-lg font-semibold">Medical staff decide</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Blood group only decides who is notified. Eligibility and compatibility are theirs to judge.</p>
+          </article>
+
+          <article className="flex flex-col items-start gap-5 rounded-3xl bg-wine p-7 text-white md:col-span-2 md:flex-row md:items-center lg:col-span-4">
+            <Icon light><Lock /></Icon>
+            <div className="flex-1">
+              <h3 className="font-head text-2xl uppercase tracking-wide">Private by design</h3>
+              <p className="mt-1 max-w-2xl text-sm leading-relaxed text-white/70">Certificates sit in a private vault and open only through short-lived links. You can hide yourself from the leaderboard, export your data or delete your account at any time.</p>
+            </div>
+            <Link to="/privacy" className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-primary transition-transform hover:-translate-y-0.5">Privacy policy<ArrowRight className="h-4 w-4" aria-hidden /></Link>
+          </article>
+        </Reveal>
       </div>
     </section>
   );
@@ -226,25 +271,25 @@ function Flows() {
 }
 
 function DonationDay() {
-  const [open, setOpen] = useState(0);
   return (
     <section className="section">
-      <div className="container max-w-3xl">
+      <div className="container max-w-5xl">
         <Title eyebrow="Donation day" sub="General guidance only. Always follow your blood bank or hospital’s instructions.">What to expect</Title>
-        <Reveal stagger className="space-y-3">
+        <Reveal as="ol" stagger className="relative grid gap-5 md:grid-cols-3">
+          <span className="pointer-events-none absolute left-[16.7%] right-[16.7%] top-6 hidden h-1 overflow-hidden rounded-full bg-accent md:block" aria-hidden>
+            <span className="line-grow block h-full origin-left rounded-full bg-primary" />
+          </span>
           {DAY.map((d, k) => (
-            <div key={d.title} className="card overflow-hidden rounded-2xl">
-              <button className="flex w-full items-center gap-4 p-4 text-left" aria-expanded={open === k} onClick={() => setOpen(open === k ? -1 : k)}>
-                <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-bold text-white', GRADIENT)}>{k + 1}</span>
-                <span className="flex-1 font-semibold">{d.title}</span>
-                <ChevronDown className={cn('h-5 w-5 text-primary transition-transform duration-300', open === k && 'rotate-180')} aria-hidden />
-              </button>
-              <div className={cn('grid transition-[grid-template-rows] duration-300', open === k ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}>
-                <ul className="overflow-hidden">
-                  {d.tips.map((t) => <li key={t} className="flex gap-3 border-t px-4 py-2.5 text-sm"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />{t}</li>)}
+            <li key={d.title} className="relative flex flex-col items-center">
+              <span className={cn('relative z-10 grid h-12 w-12 place-items-center rounded-full text-white ring-4 ring-[hsl(var(--background))] [&>svg]:h-5 [&>svg]:w-5', GRADIENT)} aria-hidden>{d.icon}</span>
+              <div className="card hover-lift -mt-4 w-full flex-1 rounded-3xl p-6 pt-8">
+                <p className="text-center text-xs font-bold uppercase tracking-[0.18em] text-primary/70">Step {k + 1} · {d.sub}</p>
+                <h3 className="mt-1 text-center font-head text-2xl uppercase tracking-wide">{d.title}</h3>
+                <ul className="mt-4 space-y-2.5 text-sm">
+                  {d.tips.map((t) => <li key={t} className="flex gap-3"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />{t}</li>)}
                 </ul>
               </div>
-            </div>
+            </li>
           ))}
         </Reveal>
       </div>
@@ -286,9 +331,8 @@ export function HomePage() {
       <MobileBar {...cta} />
 
       {/* hero */}
-      <section id="hero" className="px-3 pb-4 pt-20 sm:px-4 lg:pt-[4.5rem]">
-        <div className={cn('relative mx-auto flex min-h-[26rem] max-w-7xl flex-col items-center justify-center overflow-hidden rounded-[1.75rem] px-5 py-12 text-center text-white shadow-float lg:min-h-[calc(100svh-6.5rem)]', GRADIENT)}>
-          <Network />
+      <section id="hero" className="px-3 pb-4 pt-24 sm:px-4 lg:pt-[5rem]">
+        <div className={cn('relative mx-auto flex min-h-[26rem] max-w-7xl flex-col items-center justify-center overflow-hidden rounded-[1.75rem] px-5 py-12 text-center text-white shadow-float lg:min-h-[calc(100svh-7rem)]', RED_BASE)}>
           <div className="stagger in relative flex flex-col items-center">
             <p className="mb-5 inline-flex flex-wrap items-center justify-center gap-x-2 rounded-full bg-white/15 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.15em] ring-1 ring-white/25 backdrop-blur"><ShieldCheck className="h-3.5 w-3.5" aria-hidden />Volunteer donors · Verified requests · Free for everyone</p>
             <h1 className="max-w-4xl font-head text-4xl uppercase leading-[1.1] tracking-wide sm:text-5xl lg:text-6xl">
@@ -316,8 +360,7 @@ export function HomePage() {
 
       {/* closing */}
       <section className="px-3 pb-10 sm:px-4">
-        <Reveal className={cn('relative mx-auto max-w-5xl overflow-hidden rounded-[1.75rem] px-6 py-12 text-center text-white', GRADIENT)}>
-          <Network />
+        <Reveal className={cn('relative mx-auto max-w-5xl overflow-hidden rounded-[1.75rem] px-6 py-12 text-center text-white', RED_BASE)}>
           <div className="relative">
             <p className="text-xs font-semibold uppercase tracking-[0.25em] text-white/75">One platform. Many moments of care.</p>
             <h2 className="mx-auto mt-3 max-w-2xl font-head text-3xl uppercase leading-tight tracking-wide md:text-5xl">Be someone’s second chance</h2>
