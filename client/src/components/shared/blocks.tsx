@@ -95,7 +95,7 @@ export function FaqList({ limit }: { limit?: number }) {
 export function PageHero({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <div className="border-b">
-      <div className="container pb-6 pt-24 md:pb-8">
+      <div className="container pb-6 pt-28 md:pb-8">
         <span className="eyebrow">Dhaanam</span>
         <h1 className="h-section">{title}</h1>
         {subtitle && <p className="mt-3 max-w-2xl text-muted-foreground">{subtitle}</p>}

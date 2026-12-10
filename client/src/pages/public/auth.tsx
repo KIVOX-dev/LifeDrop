@@ -15,7 +15,7 @@ import { useAuth } from '@/store/auth';
 
 function AuthFrame({ title, subtitle, children, footer }: { title: string; subtitle?: string; children: React.ReactNode; footer?: React.ReactNode }) {
   return (
-    <div className="grid min-h-screen place-items-center px-4 pb-8 pt-20">
+    <div className="grid min-h-screen place-items-center px-4 pb-8 pt-28">
       <div className="w-full max-w-md">
         <div className="mb-4 text-center"><Link to="/" className="inline-block"><Logo variant="stacked" /></Link></div>
         <Card className="enter border-t-4 border-t-primary p-5 sm:p-6">
@@ -106,7 +106,7 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="container max-w-5xl pb-10 pt-24">
+    <div className="container max-w-5xl pb-10 pt-28">
       <div className="enter overflow-hidden rounded-2xl border shadow-float lg:grid lg:grid-cols-[18rem_1fr]">
         <aside className="on-red p-5 lg:flex lg:flex-col lg:p-7">
           <h1 className="font-display text-2xl leading-tight lg:text-3xl">Become a Dhaanam donor</h1>

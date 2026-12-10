@@ -208,5 +208,5 @@ export function ContactPage() {
 
 export function NotFoundPage() {
   useSeo('Page not found');
-  return <div className="container grid min-h-[70vh] place-items-center pt-24 text-center"><div><p className="text-6xl font-extrabold text-primary">404</p><p className="mt-2 text-lg font-semibold">We can't find that page</p><Button asChild className="mt-6"><Link to="/">Back to home</Link></Button></div></div>;
+  return <div className="container grid min-h-[70vh] place-items-center pt-28 text-center"><div><p className="text-6xl font-extrabold text-primary">404</p><p className="mt-2 text-lg font-semibold">We can't find that page</p><Button asChild className="mt-6"><Link to="/">Back to home</Link></Button></div></div>;
 }

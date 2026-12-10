@@ -55,8 +55,8 @@ export function PublicLayout() {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[70] focus:rounded-full focus:bg-white focus:px-4 focus:py-2">Skip to content</a>
 
       <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3">
-        <div className="pointer-events-auto mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 rounded-full border bg-white/90 pl-5 pr-2 shadow-card backdrop-blur-xl">
-          <Link to="/" aria-label="Dhaanam home"><Logo /></Link>
+        <div className="pointer-events-auto mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-4 rounded-full border bg-white/90 pl-6 pr-2.5 shadow-card backdrop-blur-xl">
+          <Link to="/" aria-label="Dhaanam home"><Logo variant="full" className="h-11 sm:h-14" /></Link>
           <nav className="hidden h-full items-center gap-1 lg:flex" aria-label="Main">
             {desktopLinks.map(([to, label]) => <NavLink key={to} to={to} className={link}>{label}</NavLink>)}
           </nav>
@@ -75,7 +75,7 @@ export function PublicLayout() {
       </header>
 
       {/* mobile menu */}
-      <div className={cn('fixed inset-x-0 bottom-0 top-[5.25rem] z-30 overflow-y-auto bg-background transition-[opacity,visibility] duration-300 lg:hidden', open ? 'visible opacity-100' : 'invisible opacity-0')} aria-hidden={!open}>
+      <div className={cn('fixed inset-x-0 bottom-0 top-[5.75rem] z-30 overflow-y-auto bg-background transition-[opacity,visibility] duration-300 lg:hidden', open ? 'visible opacity-100' : 'invisible opacity-0')} aria-hidden={!open}>
         <nav className="container flex flex-col py-4" aria-label="Mobile">
           {publicLinks.map(([to, label]) => (
             <NavLink key={to} to={to} end={to === '/'} tabIndex={open ? 0 : -1} className={({ isActive }) => cn('border-b py-4 font-display text-3xl', isActive ? 'text-primary' : 'text-ink')}>

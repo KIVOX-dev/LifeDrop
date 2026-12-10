@@ -412,8 +412,8 @@ export function HomePage() {
       <MobileBar {...cta} />
 
       {/* hero */}
-      <section id="hero" className="px-3 pb-4 pt-24 sm:px-4 lg:pt-[5rem]">
-        <div className={cn('relative mx-auto flex min-h-[26rem] max-w-7xl flex-col items-center justify-center overflow-hidden rounded-[1.75rem] px-5 py-12 text-center text-white shadow-float lg:min-h-[calc(100svh-7rem)]', RED_BASE)}>
+      <section id="hero" className="px-3 pb-4 pt-28 sm:px-4">
+        <div className={cn('relative mx-auto flex min-h-[26rem] max-w-7xl flex-col items-center justify-center overflow-hidden rounded-[1.75rem] px-5 py-12 text-center text-white shadow-float lg:min-h-[calc(100svh-8.5rem)]', RED_BASE)}>
           <div className="stagger in relative flex flex-col items-center">
             <p className="mb-5 inline-flex flex-wrap items-center justify-center gap-x-2 rounded-full bg-white/15 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.15em] ring-1 ring-white/25 backdrop-blur"><ShieldCheck className="h-3.5 w-3.5" aria-hidden />Volunteer donors · Verified requests · Free for everyone</p>
             <h1 className="max-w-4xl font-head text-4xl uppercase leading-[1.1] tracking-wide sm:text-5xl lg:text-6xl">

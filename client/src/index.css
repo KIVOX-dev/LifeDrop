@@ -19,9 +19,7 @@
   }
   * { @apply border-border; }
   html { scroll-behavior: smooth; }
-  /* compact density from tablet up (every rem-based size scales); phones and very large screens keep 16px */
-  @media (min-width: 768px) { html { font-size: 87.5%; } }
-  @media (min-width: 1800px) { html { font-size: 100%; } }
+  
   body { @apply bg-background text-foreground font-sans antialiased; -webkit-tap-highlight-color: transparent; }
   h1, h2, h3 { text-wrap: balance; }
   svg.lucide { stroke-width: 1.5; }
