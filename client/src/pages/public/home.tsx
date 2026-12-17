@@ -420,7 +420,7 @@ export function HomePage() {
               <span className="block">Give blood. Give hope.</span>
               <span className="block text-white/90">Blood donor connections in Tamil Nadu</span>
             </h1>
-            <p className="mt-5 max-w-2xl text-sm leading-relaxed text-white/85 sm:text-base">Dhaanam is a non-profit initiative that connects volunteer blood donors with verified requirements from hospitals and blood banks. We are not a blood bank, we never charge anyone, and medical staff always decide who can donate.</p>
+            <p className="mt-5 max-w-2xl text-sm leading-relaxed text-white/85 sm:text-base"><span lang="ta" className="font-semibold text-white">தானம்</span> (Dhaanam) is a non-profit initiative that connects volunteer blood donors with verified requirements from hospitals and blood banks. We are not a blood bank, we never charge anyone, and medical staff always decide who can donate.</p>
             <div className="mt-7 flex w-full max-w-md flex-col gap-3 sm:flex-row sm:justify-center">
               <Link to={cta.to} className="press inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white/15 px-7 text-sm font-semibold ring-1 ring-white/40 backdrop-blur hover:bg-white/25">{cta.label}</Link>
               <Link to="/requirements" className="press inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-7 text-sm font-semibold text-primary shadow-lg">See who needs blood<ArrowRight className="h-4 w-4" aria-hidden /></Link>

@@ -14,7 +14,7 @@ export const TA: Record<string, string> = {
   'Volunteer donors · Verified requests · Free for everyone': 'தன்னார்வக் கொடையாளர்கள் · சரிபார்த்த கோரிக்கைகள் · அனைவருக்கும் இலவசம்',
   'Give blood. Give hope.': 'இரத்தம் கொடுங்கள். நம்பிக்கை கொடுங்கள்.',
   'Blood donor connections in Tamil Nadu': 'தமிழ்நாட்டில் இரத்தக் கொடையாளர் இணைப்பு',
-  'Dhaanam is a non-profit initiative that connects volunteer blood donors with verified requirements from hospitals and blood banks. We are not a blood bank, we never charge anyone, and medical staff always decide who can donate.': 'Dhaanam என்பது தன்னார்வ இரத்தக் கொடையாளர்களை மருத்துவமனைகள் மற்றும் இரத்த வங்கிகளின் சரிபார்க்கப்பட்ட தேவைகளுடன் இணைக்கும் இலாப நோக்கற்ற முயற்சி. நாங்கள் இரத்த வங்கி அல்ல; யாரிடமும் கட்டணம் வாங்குவதில்லை; யார் தானம் செய்யலாம் என்பதை மருத்துவப் பணியாளர்களே தீர்மானிப்பர்.',
+  '(Dhaanam) is a non-profit initiative that connects volunteer blood donors with verified requirements from hospitals and blood banks. We are not a blood bank, we never charge anyone, and medical staff always decide who can donate.': '(Dhaanam) என்பது தன்னார்வ இரத்தக் கொடையாளர்களை மருத்துவமனைகள் மற்றும் இரத்த வங்கிகளின் சரிபார்க்கப்பட்ட தேவைகளுடன் இணைக்கும் இலாப நோக்கற்ற முயற்சி. நாங்கள் இரத்த வங்கி அல்ல; யாரிடமும் கட்டணம் வாங்குவதில்லை; யார் தானம் செய்யலாம் என்பதை மருத்துவப் பணியாளர்களே தீர்மானிப்பர்.',
   'See who needs blood': 'யாருக்கு இரத்தம் தேவை', 'Donor community': 'கொடையாளர் சமூகம்', 'Verified hospitals': 'சரிபார்த்த மருத்துவமனைகள்', Recognition: 'அங்கீகாரம்',
 
   // home: why
