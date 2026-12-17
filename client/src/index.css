@@ -123,3 +123,4 @@ html[lang='ta'] * { letter-spacing: normal !important; }
 html[lang='ta'] :is(h1, h2, h3) { line-height: 1.35; overflow-wrap: anywhere; }
 html[lang='ta'] h1.font-head { font-size: clamp(1.6rem, 6vw, 2.75rem); }
 html[lang='ta'] section h2 { font-size: clamp(1.35rem, 5vw, 2rem); }
+html[lang='ta'] :is(nav, .alert-in) .truncate { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; text-align: center; }

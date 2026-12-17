@@ -184,9 +184,9 @@ function OpenNow() {
     <section className="pb-10">
       <div className="container max-w-5xl">
         <Title eyebrow="Right now">Needed right now</Title>
-        <Reveal as="ul" stagger className="grid gap-4 md:grid-cols-3">
+        <Reveal as="ul" stagger className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-3">
           {rows.map((r) => (
-            <li key={r._id}>
+            <li key={r._id} className="min-w-0">
               <Link to="/requirements" className="card hover-lift flex items-center gap-4 rounded-2xl p-5">
                 <span className={cn('grid h-14 w-14 shrink-0 place-items-center rounded-full font-bold text-white', GRADIENT)}>{r.bloodGroup === 'ALL' ? 'All' : r.bloodGroup}</span>
                 <span className="min-w-0">

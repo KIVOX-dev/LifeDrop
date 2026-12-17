@@ -216,10 +216,10 @@ export function RegisterPage() {
           </div>
           </div>
 
-          <div className="mt-auto flex items-center justify-between gap-3 pt-6">
-            <Button type="button" variant="outline" size="lg" className={cn(step === 0 && 'invisible')} onClick={() => go(step - 1)}><ArrowLeft className="h-4 w-4" aria-hidden />Back</Button>
-            {step < LAST_STEP && <Button key="next" type="button" size="lg" onClick={() => void next()}>Continue<ArrowRight className="h-4 w-4" aria-hidden /></Button>}
-            <Button key="submit" type="submit" size="lg" className={cn(step < LAST_STEP && 'hidden')} loading={isSubmitting}>Create my account</Button>
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-6">
+            <Button type="button" variant="outline" size="lg" className={cn(step === 0 && 'hidden')} onClick={() => go(step - 1)}><ArrowLeft className="h-4 w-4" aria-hidden />Back</Button>
+            {step < LAST_STEP && <Button key="next" type="button" size="lg" className="ml-auto" onClick={() => void next()}>Continue<ArrowRight className="h-4 w-4" aria-hidden /></Button>}
+            <Button key="submit" type="submit" size="lg" className={cn('ml-auto', step < LAST_STEP && 'hidden')} loading={isSubmitting}>Create my account</Button>
           </div>
           <p className="mt-4 text-center text-sm text-muted-foreground">Already registered? <Link className="font-semibold text-primary" to="/login">Log in</Link></p>
         </form>
