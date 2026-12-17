@@ -2,6 +2,7 @@ import { Bell, LogOut, Menu } from 'lucide-react';
 import { ReactNode, useEffect, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
+import { LangToggle } from '@/components/ui/lang-toggle';
 import { Skeleton } from '@/components/ui/primitives';
 import { api } from '@/lib/api';
 import { cn, initials } from '@/lib/utils';
@@ -55,12 +56,13 @@ export function PublicLayout() {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[70] focus:rounded-full focus:bg-white focus:px-4 focus:py-2">Skip to content</a>
 
       <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3">
-        <div className="pointer-events-auto mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-4 rounded-full border bg-white/90 pl-6 pr-2.5 shadow-card backdrop-blur-xl">
-          <Link to="/" aria-label="Dhaanam home"><Logo variant="full" className="h-11 sm:h-14" /></Link>
+        <div className="pointer-events-auto mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-4 rounded-full border bg-white/90 pl-3 pr-2 shadow-card sm:pl-6 sm:pr-2.5 backdrop-blur-xl">
+          <Link to="/" aria-label="Dhaanam home" className="flex min-h-[2.75rem] items-center"><Logo variant="full" className="h-9 min-[360px]:h-11 sm:h-14" /></Link>
           <nav className="hidden h-full items-center gap-1 lg:flex" aria-label="Main">
             {desktopLinks.map(([to, label]) => <NavLink key={to} to={to} className={link}>{label}</NavLink>)}
           </nav>
           <div className="flex items-center gap-1.5">
+            <LangToggle />
             {user ? (
               <Link to={dash} className="hidden h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-dark sm:inline-flex">Dashboard</Link>
             ) : (
@@ -176,7 +178,7 @@ export function DashboardShell({ nav, title, notificationsPath, tabs = 4 }: { na
       <header className="flex h-16 items-center justify-between px-4 lg:h-20 lg:px-10">
         <Link to="/" className="lg:hidden"><Logo className="text-xl" /></Link>
         <span className="hidden text-[10px] font-semibold uppercase tracking-[0.22em] text-muted-foreground lg:block">{title} · {new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
-        <div className="flex items-center gap-2">{notificationsPath && <NotificationBell to={notificationsPath} />}</div>
+        <div className="flex items-center gap-2"><LangToggle />{notificationsPath && <NotificationBell to={notificationsPath} />}</div>
       </header>
       <main className="mx-auto max-w-7xl px-4 pb-32 pt-2 lg:px-10 lg:pb-12"><Outlet /></main>
 

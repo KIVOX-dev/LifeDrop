@@ -29,6 +29,12 @@
 }
 
 @layer components {
+  /* phones: finger-sized targets and no text under 12px */
+  @media (max-width: 767px) {
+    [role="tab"], summary { min-height: 2.75rem; }
+    summary { align-items: center; }
+    a[href^="tel:"], a[href="/login"].font-semibold.hover\:underline { display: inline-flex; min-height: 2.75rem; align-items: center; }
+  }
   .card { @apply rounded-lg border bg-card text-foreground shadow-card; }
   .font-display { font-weight: 600; letter-spacing: -0.02em; }
   @media (min-width: 1024px) { .container { padding-left: 2.5rem; padding-right: 2.5rem; } }
@@ -108,3 +114,12 @@
   .reveal, .stagger > * { opacity: 1; transform: none; }
   .enter, .step-in, .stagger.in > *, .live-red, .alert-in, .stagger.in .bar, .stagger.in .line-grow { animation: none; }
 }
+
+/* unlayered so it wins over the utility classes: nothing under 12px on phones */
+@media (max-width: 767px) { .text-\[10px\], .text-\[11px\], .label { font-size: .75rem; } }
+
+/* Tamil: no letter-spacing (it breaks the script), taller lines and smaller headlines */
+html[lang='ta'] * { letter-spacing: normal !important; }
+html[lang='ta'] :is(h1, h2, h3) { line-height: 1.35; overflow-wrap: anywhere; }
+html[lang='ta'] h1.font-head { font-size: clamp(1.6rem, 6vw, 2.75rem); }
+html[lang='ta'] section h2 { font-size: clamp(1.35rem, 5vw, 2rem); }

@@ -154,9 +154,9 @@ export function AdminRequirementDetail() {
         <StatCard label="Delivered" value={st?.delivered ?? 0} tone="success" loading={notif.loading} />
         <StatCard label="Failed" value={st?.failed ?? 0} tone="neutral" loading={notif.loading} hint={st?.skipped ? `${st.skipped} skipped (opted out)` : undefined} />
       </div>
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-1"><CardHeader><CardTitle>Details</CardTitle><StatusBadge status={r.status} /></CardHeader><CardContent>
-          <dl className="space-y-2 text-sm">{[['Blood group', r.bloodGroup === 'ALL' ? 'All donors' : r.bloodGroup], ['Units', r.unitsRequired], ['Urgency', r.urgency], ['Deadline', fmtDate(r.lastDateToRespond)], ['Address', `${r.address}, ${r.city}, ${r.state}, ${r.country}`], ['Contact', `${r.contactPerson} · ${r.contactPhone}`], ['Email', r.contactEmail], ['Published', fmtDateTime(r.publishedAt)]].map(([k, v]) => <div key={k as string}><dt className="text-xs text-muted-foreground">{k as string}</dt><dd className="font-medium">{(v as any) || '—'}</dd></div>)}</dl>
+          <dl className="space-y-2 text-sm [overflow-wrap:anywhere]">{[['Blood group', r.bloodGroup === 'ALL' ? 'All donors' : r.bloodGroup], ['Units', r.unitsRequired], ['Urgency', r.urgency], ['Deadline', fmtDate(r.lastDateToRespond)], ['Address', `${r.address}, ${r.city}, ${r.state}, ${r.country}`], ['Contact', `${r.contactPerson} · ${r.contactPhone}`], ['Email', r.contactEmail], ['Published', fmtDateTime(r.publishedAt)]].map(([k, v]) => <div key={k as string}><dt className="text-xs text-muted-foreground">{k as string}</dt><dd className="font-medium">{(v as any) || '—'}</dd></div>)}</dl>
           <p className="mt-4 whitespace-pre-wrap rounded-lg bg-muted/60 p-3 text-sm">{r.description}</p>
         </CardContent></Card>
         <div className="lg:col-span-2">

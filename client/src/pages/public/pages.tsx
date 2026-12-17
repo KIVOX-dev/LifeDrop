@@ -33,13 +33,13 @@ export function AboutPage() {
       </div>
       <div className="container max-w-5xl pb-16">
         <div className="card overflow-hidden p-7 sm:p-10">
-          <p className="text-lg font-medium text-primary">வணக்கம் கோவை</p>
-          <h2 className="h-section mt-1">Why Coimbatore, <span className="accent-italic">why first.</span></h2>
-          <p className="mt-4 max-w-3xl leading-relaxed text-muted-foreground">We are focusing our launch on Coimbatore so we can do it properly: a close-knit city, a strong network of hospitals and blood banks, and a community that already believes in helping its own. Starting local lets us work hand in hand with medical teams, keep requirements accurate, and grow only as fast as we can stay reliable.</p>
+          <p className="text-lg font-medium text-primary">வணக்கம் தமிழ்நாடு</p>
+          <h2 className="h-section mt-1">Why Tamil Nadu, <span className="accent-italic">why first.</span></h2>
+          <p className="mt-4 max-w-3xl leading-relaxed text-muted-foreground">We are focusing our launch on Tamil Nadu so we can do it properly: close-knit communities, a strong network of hospitals and blood banks, and people who already believe in helping their own. Starting local lets us work hand in hand with medical teams, keep requirements accurate, and grow only as fast as we can stay reliable.</p>
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
-            {[['For donors', 'Register with your Coimbatore address and see requirements near you first.'], ['For hospitals', 'Partner with us to publish verified requirements and reach opted-in donors.'], ['For the city', 'Every donor who joins early makes the next emergency a little easier to answer.']].map(([t, d]) => <div key={t} className="rounded-2xl bg-accent/50 p-5"><h3 className="font-display text-xl font-medium">{t}</h3><p className="mt-1 text-sm text-ink/70">{d}</p></div>)}
+            {[['For donors', 'Register with your Tamil Nadu address and see requirements near you first.'], ['For hospitals', 'Partner with us to publish verified requirements and reach opted-in donors.'], ['For the state', 'Every donor who joins early makes the next emergency a little easier to answer.']].map(([t, d]) => <div key={t} className="rounded-2xl bg-accent/50 p-5"><h3 className="font-display text-xl font-medium">{t}</h3><p className="mt-1 text-sm text-ink/70">{d}</p></div>)}
           </div>
-          <div className="mt-6 flex flex-wrap gap-3"><Button asChild><Link to="/register">Join from Coimbatore</Link></Button><Button asChild variant="outline"><Link to="/contact">Partner with us</Link></Button></div>
+          <div className="mt-6 flex flex-wrap gap-3"><Button asChild><Link to="/register">Join from Tamil Nadu</Link></Button><Button asChild variant="outline"><Link to="/contact">Partner with us</Link></Button></div>
         </div>
       </div>
     </>
@@ -197,7 +197,7 @@ export function ContactPage() {
           )}
         </Card>
         <div className="space-y-4 md:col-span-2">
-          <Card className="p-5 text-sm"><h2 className="mb-2 font-semibold">Reach us directly</h2>
+          <Card className="min-w-0 break-words p-5 text-sm [overflow-wrap:anywhere]"><h2 className="mb-2 font-semibold">Reach us directly</h2>
             {c?.email || c?.phone || c?.address ? <ul className="space-y-1 text-muted-foreground">{c.email && <li>{c.email}</li>}{c.phone && <li>{c.phone}</li>}{c.address && <li>{c.address}</li>}</ul> : <p className="text-muted-foreground">Use the form and we will reply by email.</p>}
           </Card>
         </div>

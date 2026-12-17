@@ -47,7 +47,7 @@ export function Podium({ entries }: { entries: LbEntry[] }) {
   return (
     <div className="grid gap-4 sm:grid-cols-3">
       {entries.slice(0, 3).map((e, i) => (
-        <Card key={e.rank} className={cn('border-t-2 p-6', i === 0 ? 'border-t-primary' : 'border-t-ink')}>
+        <Card key={e.rank} className={cn('min-w-0 border-t-2 p-6', i === 0 ? 'border-t-primary' : 'border-t-ink')}>
           <p className="label">Rank {e.rank}</p>
           <p className="mt-3 truncate font-display text-2xl">{e.name}</p>
           <p className="text-sm text-muted-foreground">{[e.bloodGroup, e.city].filter(Boolean).join(' · ') || 'Private profile'}</p>

@@ -12,7 +12,7 @@ const GRADIENT = 'bg-[linear-gradient(135deg,#A30809_0%,#CF0B0C_50%,#F2611C_100%
 /** The original crimson-to-orange colours, slowly drifting (see .live-red in index.css). */
 const RED_BASE = 'live-red';
 
-const ALERTS: [string, string][] = [['O+ needed · 2 units', 'City hospital, Coimbatore'], ['Deadline in 3 days', 'Contact person and phone included'], ['You replied: I can help', 'Hospital staff confirm eligibility']];
+const ALERTS: [string, string][] = [['O+ needed · 2 units', 'City hospital, Tamil Nadu'], ['Deadline in 3 days', 'Contact person and phone included'], ['You replied: I can help', 'Hospital staff confirm eligibility']];
 const DELIVERY: [string, number, string][] = [['Delivered', 78, 'bg-primary'], ['Sent', 14, 'bg-primary/60'], ['Queued', 8, 'bg-primary/30']];
 
 const DOES_NOT = ['Store, own or supply blood', 'Operate a blood bank or collect blood', 'Guarantee that a donor or a unit of blood will be available', 'Decide whether a donor is medically suitable', 'Charge anyone, or take payment for blood', 'Replace hospitals, blood banks or emergency services'];
@@ -219,8 +219,8 @@ function Impact({ donors, donations, points }: { donors?: number; donations?: nu
           </Reveal>
         ) : (
           <Reveal className="card mx-auto max-w-2xl rounded-2xl p-6 text-center">
-            <p className="text-muted-foreground">Dhaanam is beginning in Coimbatore. Early donors help shape how it grows, and the first verified numbers will appear here as people join.</p>
-            <Link to="/register" className="mt-4 inline-flex items-center gap-2 font-semibold text-primary hover:underline">Be among the first donors <ArrowRight className="h-4 w-4" aria-hidden /></Link>
+            <p className="text-muted-foreground">Dhaanam is beginning in Tamil Nadu. Early donors help shape how it grows, and the first verified numbers will appear here as people join.</p>
+            <Link to="/register" className="mt-2 inline-flex min-h-[2.75rem] items-center gap-2 font-semibold text-primary hover:underline">Be among the first donors <ArrowRight className="h-4 w-4" aria-hidden /></Link>
           </Reveal>
         )}
       </div>
@@ -360,7 +360,7 @@ function BloodCompatibility() {
             <tbody>
               {GROUPS.map((d) => (
                 <tr key={d} className={cn('border-t transition-colors', sel === d && 'bg-accent/60')}>
-                  <th scope="row" className="p-3 text-left font-head text-base"><button onClick={() => setSel(d)} className="hover:text-primary">{d}</button></th>
+                  <th scope="row" className="p-3 text-left font-head text-base"><button onClick={() => setSel(d)} className="-my-3 inline-flex min-h-[2.75rem] min-w-[2.75rem] items-center hover:text-primary">{d}</button></th>
                   {GROUPS.map((r) => (
                     <td key={r} className={cn('p-2.5', sel === r && 'bg-accent/40')}>
                       {canDonate(d, r) ? <Check className="mx-auto h-4 w-4 text-primary" aria-label="Compatible" /> : <span className="text-ink/20" aria-label="Not compatible">–</span>}
@@ -418,7 +418,7 @@ export function HomePage() {
             <p className="mb-5 inline-flex flex-wrap items-center justify-center gap-x-2 rounded-full bg-white/15 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.15em] ring-1 ring-white/25 backdrop-blur"><ShieldCheck className="h-3.5 w-3.5" aria-hidden />Volunteer donors · Verified requests · Free for everyone</p>
             <h1 className="max-w-4xl font-head text-4xl uppercase leading-[1.1] tracking-wide sm:text-5xl lg:text-6xl">
               <span className="block">Give blood. Give hope.</span>
-              <span className="block text-white/90">Blood donor connections in Coimbatore</span>
+              <span className="block text-white/90">Blood donor connections in Tamil Nadu</span>
             </h1>
             <p className="mt-5 max-w-2xl text-sm leading-relaxed text-white/85 sm:text-base">Dhaanam is a non-profit initiative that connects volunteer blood donors with verified requirements from hospitals and blood banks. We are not a blood bank, we never charge anyone, and medical staff always decide who can donate.</p>
             <div className="mt-7 flex w-full max-w-md flex-col gap-3 sm:flex-row sm:justify-center">

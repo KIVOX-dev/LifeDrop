@@ -19,7 +19,7 @@ const buttonVariants = cva(
         destructive: 'bg-destructive text-white hover:bg-red-800',
         success: 'bg-success text-white hover:bg-green-800',
       },
-      size: { default: 'h-11 px-4 sm:h-10', sm: 'h-9 px-3 text-xs sm:h-8', lg: 'h-12 px-6 text-base', icon: 'h-11 w-11 sm:h-10 sm:w-10' },
+      size: { default: 'h-11 px-4 md:h-10', sm: 'h-11 px-3 text-xs md:h-9', lg: 'h-12 px-6 text-base', icon: 'h-11 w-11 md:h-10 md:w-10' },
     },
     defaultVariants: { variant: 'default', size: 'default' },
   },
@@ -72,7 +72,7 @@ export function Field({ label, error, hint, htmlFor, children, className }: { la
 }
 
 export const Switch = forwardRef<HTMLButtonElement, SwitchPrimitive.SwitchProps>(({ className, ...p }, ref) => (
-  <SwitchPrimitive.Root ref={ref} className={cn('relative h-6 w-11 shrink-0 rounded-full bg-slate-300 transition-colors data-[state=checked]:bg-primary disabled:opacity-50', className)} {...p}>
+  <SwitchPrimitive.Root ref={ref} className={cn('relative h-6 w-11 shrink-0 rounded-full before:absolute before:-inset-x-1 before:-inset-y-2.5 bg-slate-300 transition-colors data-[state=checked]:bg-primary disabled:opacity-50', className)} {...p}>
     <SwitchPrimitive.Thumb className="block h-5 w-5 translate-x-0.5 rounded-full bg-white shadow transition-transform data-[state=checked]:translate-x-[22px]" />
   </SwitchPrimitive.Root>
 ));

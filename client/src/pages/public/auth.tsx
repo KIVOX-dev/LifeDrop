@@ -81,7 +81,7 @@ export function RegisterPage() {
   const [pictureError, setPictureError] = useState('');
   const { register, handleSubmit, trigger, getValues, setError: setFieldError, formState: { errors, isSubmitting } } = useForm<RegisterForm>({
     resolver: zodResolver(registerSchema) as any,
-    defaultValues: { city: 'Coimbatore', state: 'Tamil Nadu', country: 'India', acceptPrivacy: false, acceptTerms: false, gender: '' },
+    defaultValues: { city: '', state: 'Tamil Nadu', country: 'India', acceptPrivacy: false, acceptTerms: false, gender: '' },
   });
   const e = errors;
   const [step, setStep] = useState(0);

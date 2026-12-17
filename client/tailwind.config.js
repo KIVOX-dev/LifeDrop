@@ -33,9 +33,9 @@ export default {
       },
       animation: { 'fade-up': 'fade-up .4s ease-out both' },
       fontFamily: {
-        sans: ['"Schibsted Grotesk"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        head: ['Oswald', '"Arial Narrow"', 'sans-serif'],
-        display: ['"Schibsted Grotesk"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        sans: ['"Schibsted Grotesk"', '"Noto Sans Tamil"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        head: ['Oswald', '"Noto Sans Tamil"', '"Arial Narrow"', 'sans-serif'],
+        display: ['"Schibsted Grotesk"', '"Noto Sans Tamil"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       transitionTimingFunction: { fluid: 'cubic-bezier(0.32,0.72,0,1)' },
     },
