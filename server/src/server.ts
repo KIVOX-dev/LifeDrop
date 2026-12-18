@@ -1,24 +1,12 @@
-import bcrypt from 'bcrypt';
 import mongoose from 'mongoose';
 import { createApp } from './app';
 import { env } from './config/env';
 import { User } from './models';
 import { runMigrations } from './services/migrations';
+import { ensureSuperAdmin } from './services/seed';
 import { closeQueues } from './services/queue';
 import { logger } from './utils/logger';
 import { startWorkers, stopWorkers } from './workers';
-
-/** Creates the first super admin from SEED_SUPER_ADMIN_* when none exists. */
-async function ensureSuperAdmin() {
-  if (await User.exists({ role: 'SUPER_ADMIN' })) return;
-  const { SEED_SUPER_ADMIN_EMAIL: e, SEED_SUPER_ADMIN_PASSWORD: p } = env;
-  if (!e || !p || e.startsWith('YOUR_') || p.startsWith('YOUR_')) {
-    logger.warn('No SUPER_ADMIN exists. Set SEED_SUPER_ADMIN_EMAIL and SEED_SUPER_ADMIN_PASSWORD to create one.');
-    return;
-  }
-  await User.create({ fullName: 'Super Admin', email: e.toLowerCase(), role: 'SUPER_ADMIN', emailVerified: true, passwordHash: await bcrypt.hash(p, 12) });
-  logger.info({ email: e }, 'Seeded initial SUPER_ADMIN. Change the password after first login.');
-}
 
 async function main() {
   mongoose.set('strictQuery', true);
