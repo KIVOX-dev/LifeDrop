@@ -12,7 +12,7 @@ import { audit, getSettings, updateSettings } from '../services/common.service';
 import { requeueStaleEmails } from '../services/email.service';
 import { enqueueEmailJob } from '../services/queue';
 import { cancelReminderForDonation, rescheduleReminder } from '../services/reminder.service';
-import { ApiError, asyncHandler, created, escapeRegex, ok, pageMeta, paginate } from '../utils/common';
+import { ApiError, asyncHandler, created, escapeRegex, isMember, MEMBER_ROLES, ok, pageMeta, paginate, ROLES, Role } from '../utils/common';
 import { toCsv } from '../utils/csv';
 import { email, idParams, pageQuery, password } from './schemas';
 import { env } from '../config/env';
@@ -75,20 +75,40 @@ router.get(
 router.get(
   '/users',
   ...admin,
-  validate({ query: pageQuery.extend({ role: z.enum(['ADMIN', 'SUPER_ADMIN', 'DONOR']).optional(), search: z.string().trim().max(100).optional() }) }),
+  validate({ query: pageQuery.extend({ role: z.enum(ROLES).optional(), search: z.string().trim().max(100).optional() }) }),
   asyncHandler(async (req, res) => {
     const q = req.query as any;
     const { page, limit, skip } = paginate(q);
     // Only super admins may list administrator accounts.
-    const role = q.role ?? (req.user!.role === 'SUPER_ADMIN' ? undefined : 'DONOR');
-    if (role && role !== 'DONOR' && req.user!.role !== 'SUPER_ADMIN') throw ApiError.forbidden('Only a super admin can view administrators');
-    const filter: Record<string, unknown> = { deletedAt: null, ...(role ? { role } : {}) };
+    const role = q.role as Role | undefined;
+    const isSuper = req.user!.role === 'SUPER_ADMIN';
+    if (role && !isMember(role) && !isSuper) throw ApiError.forbidden('Only a super admin can view administrators');
+    // No role given: super admins see everyone, other admins only members.
+    const filter: Record<string, unknown> = { deletedAt: null, ...(role ? { role } : isSuper ? {} : { role: { $in: MEMBER_ROLES } }) };
     if (q.search) {
       const rx = new RegExp(escapeRegex(q.search), 'i');
       filter.$or = [{ fullName: rx }, { email: rx }];
     }
     const [items, total] = await Promise.all([User.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(), User.countDocuments(filter)]);
     ok(res, items.map(({ passwordHash, ...u }: any) => u), pageMeta(page, limit, total));
+  }),
+);
+
+/** Admins may give a member the volunteer or verifier role (or take it back). Admin accounts are untouched here. */
+router.patch(
+  '/members/:id/role',
+  ...admin,
+  validate({ params: idParams, body: z.object({ role: z.enum(MEMBER_ROLES) }) }),
+  asyncHandler(async (req, res) => {
+    const u = await User.findOne({ _id: req.params.id, role: { $in: MEMBER_ROLES }, deletedAt: null });
+    if (!u) throw ApiError.notFound('Member not found');
+    const from = u.role;
+    if (from !== req.body.role) {
+      u.role = req.body.role;
+      await u.save(); // the role is re-read from the database on every request, so it applies immediately
+      await audit(req, 'MEMBER_ROLE_CHANGED', 'User', u._id, { from, to: u.role });
+    }
+    ok(res, u);
   }),
 );
 
@@ -123,7 +143,7 @@ router.patch(
 );
 
 /* ------------------------------------------ settings ------------------------------------------ */
-router.get('/settings', ...admin, asyncHandler(async (_req, res) => ok(res, { settings: await getSettings(), integrations: env.integrations, timezone: env.APP_TIMEZONE })));
+router.get('/settings', ...admin, asyncHandler(async (_req, res) => ok(res, { settings: await getSettings(), integrations: { ...env.integrations, groqKeys: env.groqKeys.length }, timezone: env.APP_TIMEZONE })));
 
 router.put(
   '/settings',

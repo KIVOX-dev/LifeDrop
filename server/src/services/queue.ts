@@ -34,10 +34,19 @@ export const getQueue = (name: string) => {
   return q;
 };
 
+/**
+ * Redis being slow or down must never freeze a web request: give up after a few seconds. Callers already treat a
+ * failed enqueue as recoverable (the maintenance sweep re-queues anything still waiting in MongoDB), and job ids make
+ * a late success harmless.
+ */
+const QUEUE_TIMEOUT_MS = 4_000;
+const bounded = <T>(work: Promise<T>, what: string): Promise<T> =>
+  Promise.race([work, new Promise<never>((_, reject) => setTimeout(() => reject(new Error(`queue unavailable (${what})`)), QUEUE_TIMEOUT_MS).unref())]);
+
 export const EMAIL_ATTEMPTS = 5;
 
 export async function enqueueEmailJob(emailLogId: string) {
-  await getQueue(QUEUE_NAMES.email).add(
+  await bounded(getQueue(QUEUE_NAMES.email).add(
     'send',
     { emailLogId },
     {
@@ -48,7 +57,7 @@ export async function enqueueEmailJob(emailLogId: string) {
       removeOnComplete: { age: 24 * 3600, count: 5000 },
       removeOnFail: { age: 7 * 24 * 3600 },
     },
-  );
+  ), 'email');
 }
 
 const reminderJobId = (id: string) => `reminder-${id}`;
@@ -56,7 +65,7 @@ const reminderJobId = (id: string) => `reminder-${id}`;
 export async function scheduleReminderJob(reminderId: string, runAt: Date) {
   const q = getQueue(QUEUE_NAMES.reminders);
   await removeReminderJob(reminderId);
-  await q.add(
+  await bounded(q.add(
     'followup',
     { reminderId },
     {
@@ -67,11 +76,11 @@ export async function scheduleReminderJob(reminderId: string, runAt: Date) {
       removeOnComplete: true,
       removeOnFail: { age: 7 * 24 * 3600 },
     },
-  );
+  ), 'reminder');
 }
 
 export async function removeReminderJob(reminderId: string) {
-  const job = await getQueue(QUEUE_NAMES.reminders).getJob(reminderJobId(reminderId));
+  const job = await bounded(getQueue(QUEUE_NAMES.reminders).getJob(reminderJobId(reminderId)), 'reminder');
   if (job) await job.remove().catch(() => undefined);
 }
 

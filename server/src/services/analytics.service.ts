@@ -1,4 +1,5 @@
 import { env } from '../config/env';
+import { MEMBER_ROLES } from '../utils/common';
 import { BloodRequirement, Certificate, Donation, DonorProfile, EmailLog, PointsTransaction, Reminder, RequirementNotification, User } from '../models';
 
 export interface Range { from?: Date; to?: Date }
@@ -10,8 +11,8 @@ const toMap = (rows: { _id: string; n: number }[]) => Object.fromEntries(rows.ma
 export async function dashboardStats() {
   const live = { deletedAt: null };
   const [totalDonors, activeDonors, verified, pendingCerts, rejectedCerts, activeReqs, points, emails, pendingReminders, deletionRequests] = await Promise.all([
-    User.countDocuments({ role: 'DONOR', ...live }),
-    User.countDocuments({ role: 'DONOR', isActive: true, ...live }),
+    User.countDocuments({ role: { $in: MEMBER_ROLES }, ...live }),
+    User.countDocuments({ role: { $in: MEMBER_ROLES }, isActive: true, ...live }),
     Donation.countDocuments({ status: 'VERIFIED', ...live }),
     Certificate.countDocuments({ status: 'PENDING', ...live }),
     Certificate.countDocuments({ status: 'REJECTED', ...live }),
@@ -19,7 +20,7 @@ export async function dashboardStats() {
     PointsTransaction.aggregate([{ $group: { _id: null, total: { $sum: '$points' } } }]),
     EmailLog.aggregate([{ $group: { _id: '$status', n: { $sum: 1 } } }]),
     Reminder.countDocuments({ status: 'SCHEDULED' }),
-    User.countDocuments({ role: 'DONOR', deletionRequestedAt: { $exists: true }, ...live }),
+    User.countDocuments({ role: { $in: MEMBER_ROLES }, deletionRequestedAt: { $exists: true }, ...live }),
   ]);
   const e = toMap(emails as any);
   return {
@@ -45,7 +46,7 @@ export async function dashboardStats() {
 
 export async function analytics(r: Range) {
   const [registrations, donations, groups, geoState, geoCity, certs, lbStats, reqStatus, reqGroup, reqUrgency, emailStatus, emailTemplate] = await Promise.all([
-    User.aggregate([{ $match: { role: 'DONOR', deletedAt: null, ...dateMatch('createdAt', r) } }, { $group: { _id: monthFmt('$createdAt'), n: { $sum: 1 } } }, { $sort: { _id: 1 } }]),
+    User.aggregate([{ $match: { role: { $in: MEMBER_ROLES }, deletedAt: null, ...dateMatch('createdAt', r) } }, { $group: { _id: monthFmt('$createdAt'), n: { $sum: 1 } } }, { $sort: { _id: 1 } }]),
     Donation.aggregate([{ $match: { status: 'VERIFIED', deletedAt: null, ...dateMatch('donationDate', r) } }, { $group: { _id: monthFmt('$donationDate'), n: { $sum: 1 } } }, { $sort: { _id: 1 } }]),
     DonorProfile.aggregate([{ $group: { _id: '$bloodGroup', n: { $sum: 1 } } }, { $sort: { _id: 1 } }]),
     DonorProfile.aggregate([{ $group: { _id: { $concat: ['$state', ', ', '$country'] }, n: { $sum: 1 } } }, { $sort: { n: -1 } }, { $limit: 15 }]),

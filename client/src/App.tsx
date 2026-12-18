@@ -5,6 +5,7 @@ import { DashboardShell, ProtectedRoute, PublicLayout } from '@/components/layou
 import { Skeleton } from '@/components/ui/primitives';
 import { AboutPage, ContactPage, FaqPage, HomePage, HowItWorksPage, LeaderboardPage, NotFoundPage, PrivacyPage, RequirementsPage, TermsPage } from '@/pages/public/pages';
 import { ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage, VerifyEmailPage } from '@/pages/public/auth';
+import { MEMBER_ROLES } from '@/lib/roles';
 import { useAuth } from '@/store/auth';
 
 // Dashboards are code-split so the public site stays light.
@@ -91,7 +92,7 @@ export default function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Route>
 
-        <Route element={<ProtectedRoute roles={['DONOR']} />}>
+        <Route element={<ProtectedRoute roles={MEMBER_ROLES} />}>
           <Route path="dashboard" element={<DashboardShell nav={donorNav} title="Donor" notificationsPath="/dashboard/notifications" />}>
             <Route index element={<D.Overview />} />
             <Route path="donations" element={<D.Donations />} />

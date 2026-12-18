@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const auth = vi.hoisted(() => ({ login: vi.fn(), register: vi.fn(), state: { user: null as any, loading: false } }));
 
 vi.mock('@/store/auth', () => ({
-  useAuth: () => ({ user: auth.state.user, loading: auth.state.loading, login: auth.login, register: auth.register, isAdmin: !!auth.state.user && auth.state.user.role !== 'DONOR', logout: vi.fn() }),
+  useAuth: () => ({ user: auth.state.user, loading: auth.state.loading, login: auth.login, register: auth.register, isAdmin: !!auth.state.user && auth.state.user.role !== 'USER', logout: vi.fn() }),
 }));
 vi.mock('@/lib/api', async (orig) => ({ ...(await orig<any>()), api: { post: vi.fn().mockResolvedValue({}), get: vi.fn().mockResolvedValue({ data: { data: {}, meta: {} } }) }, post: vi.fn() }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }));
@@ -37,7 +37,7 @@ describe('LoginPage', () => {
   });
 
   it('logs in and sends donors to their dashboard', async () => {
-    auth.login.mockResolvedValue({ fullName: 'Asha Rao', role: 'DONOR' });
+    auth.login.mockResolvedValue({ fullName: 'Asha Rao', role: 'USER' });
     renderAt('/login', <><Route path="/login" element={<LoginPage />} /><Route path="/dashboard" element={<p>donor home</p>} /></>);
     await userEvent.type(screen.getByLabelText('Email'), 'asha@example.com');
     await userEvent.type(screen.getByLabelText('Password'), 'Str0ngPassw0rd');
@@ -98,7 +98,7 @@ describe('RegisterPage', () => {
   });
 
   it('submits a clean payload (no confirmPassword) and redirects to the dashboard', async () => {
-    auth.register.mockResolvedValue({ role: 'DONOR' });
+    auth.register.mockResolvedValue({ role: 'USER' });
     view();
     await fill();
     await userEvent.click(screen.getByRole('checkbox', { name: /privacy policy/i }));
@@ -126,12 +126,12 @@ describe('ProtectedRoute (UX guard; the API enforces the real rules)', () => {
     expect(screen.getByText('login page')).toBeInTheDocument();
   });
   it('bounces a donor away from admin pages and an admin away from donor pages', () => {
-    auth.state.user = { role: 'DONOR' };
+    auth.state.user = { role: 'USER' };
     const a = renderAt('/secret', tree(['ADMIN', 'SUPER_ADMIN']));
     expect(screen.getByText('donor home')).toBeInTheDocument();
     a.unmount();
     auth.state.user = { role: 'ADMIN' };
-    renderAt('/secret', tree(['DONOR']));
+    renderAt('/secret', tree(['USER']));
     expect(screen.getByText('admin home')).toBeInTheDocument();
   });
   it('allows the right role and shows a skeleton while the session loads', () => {

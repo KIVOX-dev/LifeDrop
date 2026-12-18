@@ -7,7 +7,7 @@ import { DonorProfile, User } from '../models';
 import { clearRefreshCookie, revokeAllForUser, revokeCurrent, rotateSession, startSession } from '../services/auth.service';
 import { clientUrl, getSettings, notify } from '../services/common.service';
 import { queueEmail } from '../services/email.service';
-import { ApiError, asyncHandler, created, ok, randomToken, sha256 } from '../utils/common';
+import { ApiError, asyncHandler, created, isMember, ok, randomToken, sha256 } from '../utils/common';
 import { email, loginSchema, password, registerSchema } from './schemas';
 
 const router = Router();
@@ -34,7 +34,7 @@ async function sendVerification(user: { _id: any; email: string; fullName: strin
 export async function userPayload(userId: string) {
   const user = await User.findById(userId);
   if (!user) throw ApiError.notFound('User not found');
-  const profile = user.role === 'DONOR' ? await DonorProfile.findOne({ user: user._id }).lean() : null;
+  const profile = isMember(user.role) ? await DonorProfile.findOne({ user: user._id }).lean() : null;
   return { user: user.toJSON(), profile };
 }
 
@@ -51,7 +51,7 @@ router.post(
       fullName: b.fullName,
       email: b.email,
       passwordHash: await bcrypt.hash(b.password, BCRYPT_ROUNDS),
-      role: 'DONOR',
+      role: 'USER',
     });
     try {
       const now = new Date();

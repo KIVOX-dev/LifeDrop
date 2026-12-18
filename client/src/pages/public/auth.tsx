@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { Button, Card, Field, Input, Select, Textarea } from '@/components/ui/primitives';
 import { api, errorMessage, post } from '@/lib/api';
 import { useSeo } from '@/lib/hooks';
+import { isMember } from '@/lib/roles';
 import { loginSchema, passwordRule, registerSchema, RegisterForm } from '@/lib/schemas';
 import { BLOOD_GROUPS, cn, MAX_UPLOAD_MB, todayISO } from '@/lib/utils';
 import { Logo } from '@/components/layout/layouts';
@@ -47,7 +48,7 @@ export function LoginPage() {
           try {
             const user = await login(v.email, v.password);
             toast.success(`Welcome, ${user.fullName.split(' ')[0]}`);
-            navigate(loc.state?.from ?? (user.role === 'DONOR' ? '/dashboard' : '/admin'), { replace: true });
+            navigate(loc.state?.from ?? (isMember(user.role) ? '/dashboard' : '/admin'), { replace: true });
           } catch (e) { setError(errorMessage(e, 'Could not log in')); }
         })}
       >

@@ -116,7 +116,7 @@ export function buildOpenApi(serverUrl: string) {
     const op: Record<string, unknown> = {
       tags: [tag],
       summary,
-      description: access === 'public' ? 'No authentication required.' : { user: 'Any authenticated user.', donor: 'Role: DONOR.', admin: 'Roles: ADMIN, SUPER_ADMIN.', super: 'Role: SUPER_ADMIN.' }[access],
+      description: access === 'public' ? 'No authentication required.' : { user: 'Any authenticated user.', donor: 'Roles: USER, VOLUNTEER, VERIFIER.', admin: 'Roles: ADMIN, SUPER_ADMIN.', super: 'Role: SUPER_ADMIN.' }[access],
       ...(access !== 'public' ? { security: [{ bearerAuth: [] }] } : {}),
       ...(params.length ? { parameters: params } : {}),
       ...(body ? { requestBody: { required: true, content: { 'application/json': { schema: bodies[body] } } } } : {}),

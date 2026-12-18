@@ -9,7 +9,7 @@ import { ADMIN_SYSTEM_PROMPT, ChatMessage, DONOR_SYSTEM_PROMPT, groqChat } from 
 import { applyBrevoEvent } from '../services/email.service';
 import { getSettings, notifyAdmins } from '../services/common.service';
 import { verifyUnsubscribeToken } from '../services/unsubscribe';
-import { ApiError, asyncHandler, ok, pageMeta, paginate, safeEqual } from '../utils/common';
+import { ApiError, MEMBER_ROLES, asyncHandler, ok, pageMeta, paginate, safeEqual } from '../utils/common';
 import { audit } from '../services/common.service';
 import { DonorProfile as Profile } from '../models';
 import { email, idParams, pageQuery } from './schemas';
@@ -75,7 +75,7 @@ publicRouter.get(
   '/stats',
   asyncHandler(async (_req, res) => {
     const [donors, donations, points, active] = await Promise.all([
-      User.countDocuments({ role: 'DONOR', isActive: true, deletedAt: null }),
+      User.countDocuments({ role: { $in: MEMBER_ROLES }, isActive: true, deletedAt: null }),
       Donation.countDocuments({ status: 'VERIFIED', deletedAt: null }),
       PointsTransaction.aggregate([{ $group: { _id: null, t: { $sum: '$points' } } }]),
       BloodRequirement.countDocuments({ status: 'PUBLISHED', deletedAt: null, lastDateToRespond: { $gte: new Date() } }),

@@ -7,7 +7,7 @@ import { DONATION_STATUSES } from '../models/Donation';
 import { audit } from '../services/common.service';
 import { approveCertificate, correctDonation, invalidateDonation, rejectCertificate } from '../services/donation.service';
 import { Certificate } from '../models';
-import { ApiError, asyncHandler, escapeRegex, ok, pageMeta, paginate } from '../utils/common';
+import { ApiError, asyncHandler, escapeRegex, isMember, ok, pageMeta, paginate } from '../utils/common';
 import { bloodGroup, idParams, pageQuery } from './schemas';
 
 const router = Router();
@@ -62,7 +62,7 @@ router.get(
       .populate('verifiedBy', 'fullName')
       .lean();
     if (!d) throw ApiError.notFound('Donation not found');
-    if (req.user!.role === 'DONOR' && String((d.donor as any)._id) !== req.user!.id) throw ApiError.notFound('Donation not found');
+    if (isMember(req.user!.role) && String((d.donor as any)._id) !== req.user!.id) throw ApiError.notFound('Donation not found');
     ok(res, d);
   }),
 );

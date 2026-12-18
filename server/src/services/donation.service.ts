@@ -2,7 +2,7 @@ import { DateTime } from 'luxon';
 import { Types } from 'mongoose';
 import { env } from '../config/env';
 import { Certificate, Donation, DonorProfile, User } from '../models';
-import { ApiError, BloodGroup, POINTS_PER_DONATION } from '../utils/common';
+import { ApiError, BloodGroup, POINTS_PER_DONATION, isMember } from '../utils/common';
 import { clientUrl, notify } from './common.service';
 import { queueEmail } from './email.service';
 import { awardPoints, reversePoints } from './points.service';
@@ -210,7 +210,7 @@ export async function deleteCertificate(certId: string, actor: Actor) {
   const cert = await Certificate.findOne({ _id: certId, deletedAt: null });
   if (!cert) throw ApiError.notFound('Certificate not found');
   const isOwner = String(cert.donor) === actor.id;
-  if (actor.role === 'DONOR') {
+  if (isMember(actor.role)) {
     if (!isOwner) throw ApiError.forbidden();
     if (cert.status === 'APPROVED') throw ApiError.conflict('Approved certificates cannot be withdrawn. Contact an administrator.');
   } else if (cert.status === 'APPROVED') {

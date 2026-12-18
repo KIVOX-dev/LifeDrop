@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { LangToggle } from '@/components/ui/lang-toggle';
 import { Skeleton } from '@/components/ui/primitives';
 import { api } from '@/lib/api';
+import { isMember, roleLabel } from '@/lib/roles';
 import { cn, initials } from '@/lib/utils';
 import { Role, useAuth } from '@/store/auth';
 
@@ -21,7 +22,7 @@ export function ProtectedRoute({ roles, children }: { roles?: Role[]; children?:
   const loc = useLocation();
   if (loading) return <div className="grid min-h-screen place-items-center"><Skeleton className="h-10 w-40" /></div>;
   if (!user) return <Navigate to="/login" replace state={{ from: loc.pathname }} />;
-  if (roles && !roles.includes(user.role)) return <Navigate to={user.role === 'DONOR' ? '/dashboard' : '/admin'} replace />;
+  if (roles && !roles.includes(user.role)) return <Navigate to={isMember(user.role) ? '/dashboard' : '/admin'} replace />;
   return <>{children ?? <Outlet />}</>;
 }
 
@@ -160,7 +161,7 @@ export function DashboardShell({ nav, title, notificationsPath, tabs = 4 }: { na
       <div className="p-3">
         <div className="flex items-center gap-3 rounded-2xl bg-white p-2.5 ring-1 ring-black/[0.05]">
           <span className="grid h-10 w-10 place-items-center rounded-full bg-primary font-display text-sm font-semibold text-white">{initials(user?.fullName)}</span>
-          <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{user?.fullName}</p><p className="truncate text-[11px] uppercase tracking-wider text-muted-foreground">{user?.role.replace('_', ' ')}</p></div>
+          <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{user?.fullName}</p><p className="truncate text-[11px] uppercase tracking-wider text-muted-foreground">{roleLabel(user?.role)}</p></div>
           <button aria-label="Log out" className="grid h-9 w-9 place-items-center rounded-full text-muted-foreground transition-colors duration-500 hover:bg-muted" onClick={async () => { await logout(); toast.success('Signed out'); navigate('/'); }}><LogOut className="h-4 w-4" /></button>
         </div>
       </div>

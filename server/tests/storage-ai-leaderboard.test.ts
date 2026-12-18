@@ -1,4 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { resetGroqPool } from '../src/services/groq-keys';
 import { sniffMime } from '../src/middleware/upload';
 import { ADMIN_SYSTEM_PROMPT } from '../src/services/ai.service';
 import { Certificate } from '../src/models';
@@ -66,6 +67,7 @@ describe('Backblaze B2 storage module (AWS SDK mocked)', () => {
 
 /* ---------------------------------------- AI (Groq mocked) ---------------------------------------- */
 describe('Groq AI module (fetch mocked)', () => {
+  beforeEach(() => resetGroqPool());
   const groq = (content = 'Here is your summary.', status = 200) =>
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ choices: [{ message: { content } }] }), { status }));
 

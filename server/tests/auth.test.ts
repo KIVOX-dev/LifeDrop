@@ -14,7 +14,7 @@ describe('donor registration', () => {
     expect(res.body.success).toBe(true);
     expect(res.body.data.accessToken).toBeTruthy();
     expect(res.body.data.user.passwordHash).toBeUndefined();
-    expect(res.body.data.user.role).toBe('DONOR');
+    expect(res.body.data.user.role).toBe('USER');
     const user = await User.findOne({ email: body.email }).select('+passwordHash');
     expect(user!.passwordHash).not.toBe(body.password);
     expect(user!.passwordHash).toMatch(/^\$2[aby]\$/);
@@ -27,7 +27,7 @@ describe('donor registration', () => {
   it('cannot self-register as an admin (role in body is ignored)', async () => {
     const res = await api().post(`${P}/auth/register`).send({ ...donorBody(), role: 'SUPER_ADMIN' });
     expect(res.status).toBe(201);
-    expect(res.body.data.user.role).toBe('DONOR');
+    expect(res.body.data.user.role).toBe('USER');
   });
 
   it('rejects duplicate emails, weak passwords, minors and missing consent', async () => {

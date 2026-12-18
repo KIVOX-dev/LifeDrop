@@ -1,8 +1,11 @@
+import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
+import fs from 'fs';
 import helmet from 'helmet';
 import mongoose from 'mongoose';
+import path from 'path';
 import pinoHttp from 'pino-http';
 import swaggerUi from 'swagger-ui-express';
 import { env } from './config/env';
@@ -18,7 +21,8 @@ import { leaderboardRouter, pointsRouter } from './modules/points.routes';
 import requirementRoutes from './modules/requirements.routes';
 import { logger } from './utils/logger';
 
-export function createApp() {
+/** `clientDir` lets tests (or a custom setup) serve a built website; by default it follows the SERVE_CLIENT setting. */
+export function createApp(opts: { clientDir?: string } = {}) {
   const app = express();
   app.set('trust proxy', env.TRUST_PROXY);
   app.disable('x-powered-by');
@@ -37,7 +41,19 @@ export function createApp() {
 
   // Swagger UI needs inline styles/scripts; scope the relaxed CSP to /api/docs only.
   app.use('/api/docs', helmet({ contentSecurityPolicy: false }));
-  app.use(helmet({ crossOriginResourcePolicy: { policy: 'same-site' } }));
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: 'same-site' },
+      contentSecurityPolicy: {
+        directives: {
+          ...helmet.contentSecurityPolicy.getDefaultDirectives(),
+          // Admin certificate previews load a short-lived signed link from the storage provider.
+          'img-src': ["'self'", 'data:', 'blob:', 'https:'],
+          'frame-src': ["'self'", 'https:'],
+        },
+      },
+    }),
+  );
 
   app.use(
     cors({
@@ -51,6 +67,22 @@ export function createApp() {
       maxAge: 600,
     }),
   );
+
+  app.use(compression());
+
+  // The built website, served by the same service as the API: one address, and the login cookie stays same-site.
+  const clientDir = opts.clientDir ?? (env.serveClient ? path.resolve(env.CLIENT_DIST) : undefined);
+  const hasClient = !!clientDir && fs.existsSync(path.join(clientDir, 'index.html'));
+  if (clientDir && !hasClient) logger.warn({ clientDir }, 'SERVE_CLIENT is on but no built website was found');
+  if (hasClient && clientDir) {
+    // Static files are cheap, so they sit before the API rate limiter.
+    app.use('/assets', express.static(path.join(clientDir, 'assets'), { immutable: true, maxAge: '1y', index: false }));
+    // A missing build file is a plain 404 (an old browser tab must not be handed the page instead of a script).
+    app.use('/assets', (_req, res) => { res.status(404).type('text/plain').send('Not found'); });
+    app.use(express.static(clientDir, { index: false, maxAge: '1h' }));
+    // Any page address that is not the API opens the app, which then shows the right page.
+    app.get(/^\/(?!api(\/|$)).*/, (_req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.sendFile(path.join(clientDir, 'index.html')); });
+  }
 
   app.use(globalLimiter);
   app.use(express.json({ limit: '100kb' }));

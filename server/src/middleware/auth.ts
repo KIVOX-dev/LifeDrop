@@ -2,7 +2,7 @@ import { NextFunction, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env';
 import { User } from '../models';
-import { ApiError, Role } from '../utils/common';
+import { ApiError, MEMBER_ROLES, Role } from '../utils/common';
 
 export interface AuthUser { id: string; role: Role; email: string; fullName: string }
 
@@ -47,4 +47,4 @@ export const authorize =
 export const requireAuth = [authenticate];
 export const requireAdmin = [authenticate, authorize('ADMIN', 'SUPER_ADMIN')];
 export const requireSuperAdmin = [authenticate, authorize('SUPER_ADMIN')];
-export const requireDonor = [authenticate, authorize('DONOR')];
+export const requireMember = [authenticate, authorize(...MEMBER_ROLES)];

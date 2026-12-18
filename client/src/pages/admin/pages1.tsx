@@ -7,6 +7,7 @@ import { Column, DataTable, EmptyState, ErrorState, PageHeader, SearchInput, Sta
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Field, Input, Select, Skeleton, StatusBadge, Textarea } from '@/components/ui/primitives';
 import { api, errorMessage, get, getPaged, patch, post, del } from '@/lib/api';
 import { useDebounced, useFetch, useSeo } from '@/lib/hooks';
+import { MEMBER_ROLES, roleLabel } from '@/lib/roles';
 import { BLOOD_GROUPS, fmtDate, fmtDateTime, fmtNumber, todayISO } from '@/lib/utils';
 import { Donut, MonthlyBars } from './charts';
 import { useAuth } from '@/store/auth';
@@ -119,6 +120,7 @@ export function AdminDonorDetail() {
   return (
     <>
       <PageHeader title={user.fullName} description={user.email} actions={isAdmin && <>
+        <Select aria-label="Role" className="w-40" value={user.role} onChange={async (e) => { try { await patch(`/admin/members/${id}/role`, { role: e.target.value }); toast.success('Role updated'); reload(); } catch (err) { toast.error(errorMessage(err)); } }}>{MEMBER_ROLES.map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}</Select>
         <Button variant="outline" onClick={() => setOpen('status')}>{user.isActive ? 'Deactivate' : 'Activate'}</Button>
         {user.deletionRequestedAt && <Button variant="destructive" onClick={() => setOpen('erase')}>Erase donor data</Button>}
       </>} />

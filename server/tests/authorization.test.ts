@@ -70,9 +70,9 @@ describe('role-based access control (enforced by the API)', () => {
 
   it('uses the role stored in the database, not the token claim', async () => {
     const donor = await registerDonor();
-    // Token was minted for a DONOR; promoting in DB is reflected, demoting an admin is too.
+    // Token was minted for a USER; promoting in DB is reflected, demoting an admin is too.
     const admin = await createStaff('ADMIN');
-    await User.updateOne({ _id: admin.id }, { role: 'DONOR' });
+    await User.updateOne({ _id: admin.id }, { role: 'USER' });
     expect((await api().get(`${P}/admin/dashboard`).set(auth(admin))).status).toBe(403);
     expect(donor.token).toBeTruthy();
   });

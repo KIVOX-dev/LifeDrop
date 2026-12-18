@@ -6,7 +6,7 @@ import { authenticate } from '../middleware/auth';
 import { validate } from '../middleware/common';
 import { DonorProfile, PointsTransaction } from '../models';
 import { leaderboard, myRank, Period } from '../services/points.service';
-import { asyncHandler, ok, pageMeta, paginate } from '../utils/common';
+import { asyncHandler, isMember, ok, pageMeta, paginate } from '../utils/common';
 import { bloodGroup, objectId, pageQuery } from './schemas';
 
 /* ------------------------------------ /points ------------------------------------ */
@@ -32,7 +32,7 @@ pointsRouter.get(
     const q = req.query as any;
     const { page, limit, skip } = paginate(q);
     // Admins may inspect any donor; donors only ever see their own ledger.
-    const user = req.user!.role !== 'DONOR' && q.userId ? q.userId : req.user!.id;
+    const user = !isMember(req.user!.role) && q.userId ? q.userId : req.user!.id;
     const [items, total] = await Promise.all([
       PointsTransaction.find({ user }).sort({ createdAt: -1 }).skip(skip).limit(limit).populate('donation', 'donationDate location').lean(),
       PointsTransaction.countDocuments({ user }),
@@ -48,7 +48,7 @@ async function softAuth(req: Request, _res: Response, next: NextFunction) {
   const h = req.headers.authorization;
   if (h?.startsWith('Bearer ')) {
     try {
-      req.user = { id: String((jwt.verify(h.slice(7), env.JWT_ACCESS_SECRET, { issuer: 'lifedrop' }) as jwt.JwtPayload).sub), role: 'DONOR', email: '', fullName: '' };
+      req.user = { id: String((jwt.verify(h.slice(7), env.JWT_ACCESS_SECRET, { issuer: 'lifedrop' }) as jwt.JwtPayload).sub), role: 'USER', email: '', fullName: '' };
     } catch { /* anonymous */ }
   }
   next();

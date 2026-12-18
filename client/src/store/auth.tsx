@@ -1,7 +1,7 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { api, refreshSession, setAccessToken } from '@/lib/api';
 
-export type Role = 'SUPER_ADMIN' | 'ADMIN' | 'DONOR';
+export type Role = 'SUPER_ADMIN' | 'ADMIN' | 'VOLUNTEER' | 'VERIFIER' | 'USER';
 
 export interface User { _id: string; fullName: string; email: string; role: Role; emailVerified: boolean; isActive: boolean; deletionRequestedAt?: string }
 export interface Profile {

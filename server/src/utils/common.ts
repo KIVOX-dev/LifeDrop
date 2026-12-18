@@ -4,8 +4,18 @@ import { NextFunction, Request, RequestHandler, Response } from 'express';
 export const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'] as const;
 export type BloodGroup = (typeof BLOOD_GROUPS)[number];
 
-export const ROLES = ['SUPER_ADMIN', 'ADMIN', 'DONOR'] as const;
+/**
+ * USER: everyone who registers (can donate and request blood).
+ * VOLUNTEER: a USER who may also create and manage authorised requirements.
+ * VERIFIER: a USER who is a hospital / blood-bank representative able to confirm donations.
+ * ADMIN / SUPER_ADMIN: the administration panel.
+ */
+export const ROLES = ['SUPER_ADMIN', 'ADMIN', 'VOLUNTEER', 'VERIFIER', 'USER'] as const;
 export type Role = (typeof ROLES)[number];
+/** Accounts that have a blood profile and the donor dashboard. Admin-panel access is unchanged. */
+export const MEMBER_ROLES = ['USER', 'VOLUNTEER', 'VERIFIER'] as const satisfies readonly Role[];
+export const STAFF_ROLES = ['ADMIN', 'SUPER_ADMIN'] as const satisfies readonly Role[];
+export const isMember = (role: string) => (MEMBER_ROLES as readonly string[]).includes(role);
 
 export const POINTS_PER_DONATION = 100;
 

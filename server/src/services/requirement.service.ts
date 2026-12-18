@@ -1,6 +1,6 @@
 import { Types } from 'mongoose';
 import { BloodRequirement, DonorProfile, Notification, RequirementNotification, User } from '../models';
-import { ApiError } from '../utils/common';
+import { ApiError, MEMBER_ROLES } from '../utils/common';
 import { logger } from '../utils/logger';
 import { clientUrl } from './common.service';
 import { queueEmail } from './email.service';
@@ -26,7 +26,7 @@ async function* eligibleDonors(bloodGroup: string) {
   const cursor = DonorProfile.find(profileFilter(bloodGroup) as any).select('user').lean().cursor({ batchSize: BATCH });
   let ids: Types.ObjectId[] = [];
   const flush = async () => {
-    const users = await User.find({ _id: { $in: ids }, role: 'DONOR', isActive: true, emailVerified: true, deletedAt: null }).select('email fullName').lean();
+    const users = await User.find({ _id: { $in: ids }, role: { $in: MEMBER_ROLES }, isActive: true, emailVerified: true, deletedAt: null }).select('email fullName').lean();
     ids = [];
     return users;
   };

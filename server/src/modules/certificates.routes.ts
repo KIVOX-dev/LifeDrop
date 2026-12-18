@@ -8,7 +8,7 @@ import { CERT_STATUSES } from '../models/Certificate';
 import { audit } from '../services/common.service';
 import { approveCertificate, deleteCertificate, rejectCertificate, submitCertificate } from '../services/donation.service';
 import { storage } from '../services/storage.service';
-import { ApiError, asyncHandler, created, escapeRegex, ok, pageMeta, paginate } from '../utils/common';
+import { ApiError, MEMBER_ROLES, asyncHandler, created, escapeRegex, isMember, ok, pageMeta, paginate } from '../utils/common';
 import { bloodGroup, idParams, pageQuery } from './schemas';
 import { User } from '../models';
 
@@ -22,7 +22,7 @@ const publicCertificate = (c: any) => {
   return o;
 };
 const admin = [authenticate, authorize('ADMIN', 'SUPER_ADMIN')];
-const donor = [authenticate, authorize('DONOR')];
+const donor = [authenticate, authorize(...MEMBER_ROLES)];
 
 router.post(
   '/upload',
@@ -90,7 +90,7 @@ async function loadAuthorized(id: string, user: { id: string; role: string }) {
     .populate('reviewedBy', 'fullName');
   if (!cert) throw ApiError.notFound('Certificate not found');
   const ownerId = String((cert.donor as any)._id ?? cert.donor);
-  if (user.role === 'DONOR' && ownerId !== user.id) throw ApiError.notFound('Certificate not found'); // no existence leak
+  if (isMember(user.role) && ownerId !== user.id) throw ApiError.notFound('Certificate not found'); // no existence leak
   return cert;
 }
 
@@ -135,7 +135,7 @@ router.get(
     const cert = await loadAuthorized(req.params.id, req.user!);
     const inline = ['1', 'true'].includes((req.query as any).inline);
     const signed = await storage.signedUrl(cert.storageKey, { filename: cert.originalName, inline, expiresIn: 300 });
-    if (req.user!.role !== 'DONOR') await audit(req, 'CERTIFICATE_VIEWED', 'Certificate', cert._id);
+    if (!isMember(req.user!.role)) await audit(req, 'CERTIFICATE_VIEWED', 'Certificate', cert._id);
     ok(res, { ...signed, mimeType: cert.mimeType, filename: cert.originalName });
   }),
 );
@@ -146,7 +146,7 @@ router.delete(
   validate({ params: idParams }),
   asyncHandler(async (req, res) => {
     await deleteCertificate(req.params.id, req.user!);
-    if (req.user!.role !== 'DONOR') await audit(req, 'CERTIFICATE_DELETED', 'Certificate', req.params.id);
+    if (!isMember(req.user!.role)) await audit(req, 'CERTIFICATE_DELETED', 'Certificate', req.params.id);
     ok(res, { message: 'Certificate deleted' });
   }),
 );

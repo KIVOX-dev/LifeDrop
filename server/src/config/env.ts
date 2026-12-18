@@ -6,8 +6,12 @@ const placeholder = (v?: string) => !v || v.startsWith('YOUR_') || v.includes('R
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().default(5000),
-  CLIENT_URL: z.string().default('http://localhost:5173'),
-  API_BASE_URL: z.string().default('http://localhost:5000/api/v1'),
+  // On Render, RENDER_EXTERNAL_URL is the service's public address, so these work without any setting.
+  CLIENT_URL: z.string().default(process.env.RENDER_EXTERNAL_URL ?? 'http://localhost:5173'),
+  API_BASE_URL: z.string().default(process.env.RENDER_EXTERNAL_URL ? `${process.env.RENDER_EXTERNAL_URL}/api/v1` : 'http://localhost:5000/api/v1'),
+  // The built website is served by the API itself (one service, one address, cookies stay same-site).
+  SERVE_CLIENT: z.enum(['true', 'false']).optional(),
+  CLIENT_DIST: z.string().default('public'),
   MONGODB_URI: z.string().min(1),
   JWT_ACCESS_SECRET: z.string().min(32, 'JWT_ACCESS_SECRET must be at least 32 characters'),
   JWT_REFRESH_SECRET: z.string().min(32, 'JWT_REFRESH_SECRET must be at least 32 characters'),
@@ -27,8 +31,10 @@ const schema = z.object({
   B2_KEY_ID: z.string().optional(),
   B2_APPLICATION_KEY: z.string().optional(),
 
+  /** Up to 10 free-tier keys, separated by commas, spaces or new lines. GROQ_API_KEY (one key) still works. */
+  GROQ_API_KEYS: z.string().optional(),
   GROQ_API_KEY: z.string().optional(),
-  GROQ_MODEL: z.string().optional(),
+  GROQ_MODEL: z.string().default('llama-3.1-8b-instant'),
 
   QUEUE_REDIS_URL: z.string().default('redis://localhost:6379'),
   RUN_WORKERS: z.enum(['true', 'false']).default('true'),
@@ -61,8 +67,12 @@ if (e.NODE_ENV === 'production') {
   }
 }
 
+const groqKeys = [...new Set(`${e.GROQ_API_KEYS ?? ''},${e.GROQ_API_KEY ?? ''}`.split(/[\s,;]+/).filter((k) => k && !placeholder(k)))].slice(0, 10);
+
 export const env = {
   ...e,
+  groqKeys,
+  serveClient: e.SERVE_CLIENT ? e.SERVE_CLIENT === 'true' : e.NODE_ENV === 'production',
   isProd: e.NODE_ENV === 'production',
   isTest: e.NODE_ENV === 'test',
   clientOrigins: e.CLIENT_URL.split(',').map((s) => s.trim()).filter(Boolean),
@@ -74,7 +84,7 @@ export const env = {
       !placeholder(e.B2_BUCKET_NAME) &&
       !placeholder(e.B2_KEY_ID) &&
       !placeholder(e.B2_APPLICATION_KEY),
-    groq: !placeholder(e.GROQ_API_KEY) && !placeholder(e.GROQ_MODEL),
+    groq: groqKeys.length > 0 && !placeholder(e.GROQ_MODEL),
   },
 };
 

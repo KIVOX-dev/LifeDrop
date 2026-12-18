@@ -13,7 +13,7 @@ vi.mock('@/lib/api', async (orig) => ({
   get: h.get,
   post: h.post,
 }));
-vi.mock('@/store/auth', () => ({ useAuth: () => ({ user: { fullName: 'Asha', role: 'DONOR', emailVerified: true }, profile: { bloodGroup: 'O+' }, isAdmin: false }) }));
+vi.mock('@/store/auth', () => ({ useAuth: () => ({ user: { fullName: 'Asha', role: 'USER', emailVerified: true }, profile: { bloodGroup: 'O+' }, isAdmin: false }) }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }));
 
 import { Column, DataTable } from '@/components/ui/data';

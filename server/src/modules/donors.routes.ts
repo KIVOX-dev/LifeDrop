@@ -10,12 +10,12 @@ import { queueEmail } from '../services/email.service';
 import { leaderboard, myRank } from '../services/points.service';
 import { cancelReminderForDonation } from '../services/reminder.service';
 import { randomKey, storage } from '../services/storage.service';
-import { ApiError, asyncHandler, escapeRegex, ok, pageMeta, paginate, randomToken } from '../utils/common';
+import { ApiError, MEMBER_ROLES, asyncHandler, escapeRegex, ok, pageMeta, paginate, randomToken } from '../utils/common';
 import { bloodGroup, idParams, pageQuery, profileUpdateSchema } from './schemas';
 import bcrypt from 'bcrypt';
 
 const router = Router();
-const donorOnly = [authenticate, authorize('DONOR')];
+const donorOnly = [authenticate, authorize(...MEMBER_ROLES)];
 const adminOnly = [authenticate, authorize('ADMIN', 'SUPER_ADMIN')];
 
 /* ------------------------------- donor self-service ------------------------------- */
@@ -165,7 +165,7 @@ router.get(
   asyncHandler(async (req, res) => {
     const q = req.query as any;
     const { page, limit, skip } = paginate(q);
-    const userFilter: Record<string, unknown> = { role: 'DONOR', deletedAt: null };
+    const userFilter: Record<string, unknown> = { role: { $in: MEMBER_ROLES }, deletedAt: null };
     if (q.isActive) userFilter.isActive = q.isActive === 'true';
     if (q.deletionRequested) userFilter.deletionRequestedAt = { $exists: true };
     if (q.search) {
@@ -192,7 +192,7 @@ router.get(
   ...adminOnly,
   validate({ params: idParams }),
   asyncHandler(async (req, res) => {
-    const user = await User.findOne({ _id: req.params.id, role: 'DONOR', deletedAt: null });
+    const user = await User.findOne({ _id: req.params.id, role: { $in: MEMBER_ROLES }, deletedAt: null });
     if (!user) throw ApiError.notFound('Donor not found');
     const [profile, donations, points, rank] = await Promise.all([
       DonorProfile.findOne({ user: user._id }).lean(),
@@ -209,7 +209,7 @@ router.patch(
   ...adminOnly,
   validate({ params: idParams, body: z.object({ isActive: z.boolean(), reason: z.string().trim().max(300).optional() }) }),
   asyncHandler(async (req, res) => {
-    const user = await User.findOne({ _id: req.params.id, role: 'DONOR', deletedAt: null });
+    const user = await User.findOne({ _id: req.params.id, role: { $in: MEMBER_ROLES }, deletedAt: null });
     if (!user) throw ApiError.notFound('Donor not found');
     user.isActive = req.body.isActive;
     await user.save();
@@ -227,7 +227,7 @@ router.delete(
   ...adminOnly,
   validate({ params: idParams }),
   asyncHandler(async (req, res) => {
-    const user = await User.findOne({ _id: req.params.id, role: 'DONOR', deletedAt: null });
+    const user = await User.findOne({ _id: req.params.id, role: { $in: MEMBER_ROLES }, deletedAt: null });
     if (!user) throw ApiError.notFound('Donor not found');
     const id = user._id;
     const [certs, profile, donations] = await Promise.all([

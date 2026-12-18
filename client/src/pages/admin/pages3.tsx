@@ -11,6 +11,7 @@ import { errorMessage, get, getPaged, patch, post, put } from '@/lib/api';
 import { useFetch, useSeo } from '@/lib/hooks';
 import { passwordRule } from '@/lib/schemas';
 import { cn, fmtDate, fmtDateTime } from '@/lib/utils';
+import { isMember } from '@/lib/roles';
 import { useAuth } from '@/store/auth';
 import { Donut, HBars, MonthlyBars, TwoLines } from './charts';
 import { CsvButton } from './pages1';
@@ -123,13 +124,13 @@ export function AdminAdmins() {
     { key: 'n', header: 'Name', cell: (u) => <span className="font-semibold">{u.fullName}<span className="block text-xs font-normal text-muted-foreground">{u.email}</span></span> },
     { key: 'r', header: 'Role', cell: (u) => <Badge tone={u.role === 'SUPER_ADMIN' ? 'brand' : u.role === 'ADMIN' ? 'info' : 'neutral'}>{u.role.replace('_', ' ')}</Badge> },
     { key: 'l', header: 'Last login', hideOnMobile: true, cell: (u) => fmtDateTime(u.lastLoginAt) },
-    { key: 's', header: 'Active', cell: (u) => u.role === 'DONOR' ? <StatusBadge status={u.isActive ? 'ACTIVE' : 'REJECTED'} /> : <Switch aria-label={`Active: ${u.fullName}`} checked={u.isActive} disabled={u._id === user?._id} onCheckedChange={async (c) => { try { await patch(`/admin/users/${u._id}`, { isActive: c }); toast.success('Updated'); reload(); } catch (e) { toast.error(errorMessage(e)); } }} /> },
-    { key: 'ro', header: 'Change role', hideOnMobile: true, cell: (u) => u.role !== 'DONOR' && u._id !== user?._id ? <Select aria-label={`Role: ${u.fullName}`} className="h-8 w-36 text-xs" value={u.role} onChange={async (e) => { try { await patch(`/admin/users/${u._id}`, { role: e.target.value }); toast.success('Role updated'); reload(); } catch (err) { toast.error(errorMessage(err)); } }}><option value="ADMIN">Admin</option><option value="SUPER_ADMIN">Super admin</option></Select> : null },
+    { key: 's', header: 'Active', cell: (u) => isMember(u.role) ? <StatusBadge status={u.isActive ? 'ACTIVE' : 'REJECTED'} /> : <Switch aria-label={`Active: ${u.fullName}`} checked={u.isActive} disabled={u._id === user?._id} onCheckedChange={async (c) => { try { await patch(`/admin/users/${u._id}`, { isActive: c }); toast.success('Updated'); reload(); } catch (e) { toast.error(errorMessage(e)); } }} /> },
+    { key: 'ro', header: 'Change role', hideOnMobile: true, cell: (u) => !isMember(u.role) && u._id !== user?._id ? <Select aria-label={`Role: ${u.fullName}`} className="h-8 w-36 text-xs" value={u.role} onChange={async (e) => { try { await patch(`/admin/users/${u._id}`, { role: e.target.value }); toast.success('Role updated'); reload(); } catch (err) { toast.error(errorMessage(err)); } }}><option value="ADMIN">Admin</option><option value="SUPER_ADMIN">Super admin</option></Select> : null },
   ];
   return (
     <>
       <PageHeader title="Administrators" description="Only super admins can create or change administrator accounts." actions={<Button onClick={() => setOpen(true)}><Plus className="h-4 w-4" /> Add administrator</Button>} />
-      <DataTable columns={cols} rows={data?.items?.filter((u: any) => u.role !== 'DONOR')} loading={loading} error={error} onRetry={reload} meta={data?.meta} onPage={setPage} />
+      <DataTable columns={cols} rows={data?.items?.filter((u: any) => !isMember(u.role))} loading={loading} error={error} onRetry={reload} meta={data?.meta} onPage={setPage} />
       <Modal open={open} onOpenChange={setOpen} title="Add administrator" description="They can sign in immediately with these credentials. Ask them to change the password.">
         <form noValidate className="space-y-4" onSubmit={handleSubmit(async (v) => { try { await post('/admin/users', v); toast.success('Administrator created'); setOpen(false); reset(); reload(); } catch (e) { toast.error(errorMessage(e)); } })}>
           <Field label="Full name" htmlFor="ad-n" error={errors.fullName?.message}><Input id="ad-n" {...register('fullName')} /></Field>
