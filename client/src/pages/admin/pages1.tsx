@@ -24,7 +24,7 @@ export function AdminDashboard() {
     <>
       <PageHeader title="Dashboard" description="Platform overview" actions={<Button asChild><Link to="/admin/certificates">Review certificates {s?.pendingCertificates ? <Badge tone="warning" className="ml-1">{s.pendingCertificates}</Badge> : null}</Link></Button>} />
       {stats.error && <ErrorState message={stats.error} onRetry={stats.reload} />}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard label="Registered donors" value={fmtNumber(s?.totalDonors)} icon={<Users className="h-5 w-5" />} loading={l} />
         <StatCard label="Active donors" value={fmtNumber(s?.activeDonors)} icon={<Heart className="h-5 w-5" />} tone="success" loading={l} />
         <StatCard label="Verified donations" value={fmtNumber(s?.verifiedDonations)} icon={<Droplet className="h-5 w-5" />} loading={l} />

@@ -36,7 +36,7 @@ export function AdminAnalytics() {
       </Card>
       {error && <ErrorState message={error} onRetry={reload} />}
       {d && (
-        <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           <StatCard label="Approval rate" value={d.certificates.approvalRate === null ? '—' : `${d.certificates.approvalRate}%`} tone="success" hint={`${d.certificates.approved} approved · ${d.certificates.rejected} rejected`} />
           <StatCard label="Pending certificates" value={d.certificates.pending} tone="warning" />
           <StatCard label="Donors with points" value={d.leaderboard.donorsWithPoints} />

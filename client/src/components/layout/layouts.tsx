@@ -121,7 +121,7 @@ export function PublicLayout() {
 }
 
 /* ------------------------------- dashboard shell ------------------------------- */
-export interface NavItem { to: string; label: string; icon: ReactNode; end?: boolean }
+export interface NavItem { to: string; label: string; /** Short name for the phone tab bar. */ short?: string; icon: ReactNode; end?: boolean }
 
 function NotificationBell({ to }: { to: string }) {
   const [unread, setUnread] = useState(0);
@@ -189,7 +189,7 @@ export function DashboardShell({ nav, title, notificationsPath, tabs = 4 }: { na
           {nav.slice(0, tabs).map((n) => (
             <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => cn('flex h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-medium text-white/55 transition-[background-color,color] duration-500 ease-fluid', isActive && 'bg-white text-ink')}>
               <span className="[&>svg]:h-[18px] [&>svg]:w-[18px]">{n.icon}</span>
-              <span className="max-w-full truncate px-1">{n.label.split(' ')[0]}</span>
+              <span className="max-w-full truncate px-1">{n.short ?? n.label.split(' ')[0]}</span>
             </NavLink>
           ))}
           <button onClick={() => setOpen(true)} className="flex h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-medium text-white/55" aria-label="More"><Menu className="h-[18px] w-[18px]" />More</button>

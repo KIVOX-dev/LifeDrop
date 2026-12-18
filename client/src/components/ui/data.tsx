@@ -39,14 +39,14 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
 export function StatCard({ label, value, icon, hint, tone = 'brand', loading }: { label: string; value: ReactNode; icon?: ReactNode; hint?: string; tone?: 'brand' | 'success' | 'warning' | 'neutral'; loading?: boolean }) {
   const tones = { brand: 'bg-accent text-primary', success: 'bg-success-soft text-success', warning: 'bg-warning-soft text-warning', neutral: 'bg-muted text-muted-foreground' };
   return (
-    <Card className="p-5">
-      <div className="flex items-start justify-between">
+    <Card className="p-4 sm:p-5">
+      <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-sm text-muted-foreground">{label}</p>
-          {loading ? <Skeleton className="mt-2 h-8 w-20" /> : <p className="mt-1 font-display text-3xl font-medium tabular-nums">{value}</p>}
+          <p className="text-xs text-muted-foreground sm:text-sm">{label}</p>
+          {loading ? <Skeleton className="mt-2 h-8 w-20" /> : <p className="mt-1 break-words font-display text-2xl font-medium tabular-nums sm:text-3xl">{value}</p>}
           {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
         </div>
-        {icon && <div className={cn('rounded-lg p-2.5', tones[tone])}>{icon}</div>}
+        {icon && <div className={cn('hidden rounded-lg p-2.5 sm:block', tones[tone])}>{icon}</div>}
       </div>
     </Card>
   );

@@ -47,14 +47,14 @@ export function Donut({ data, label }: { data: { name: string; value: number }[]
   const total = data.reduce((a, b) => a + b.value, 0);
   if (!total) return <EmptyState title="No data yet" />;
   return (
-    <div className="h-64" role="img" aria-label={label}>
+    <div className="h-72" role="img" aria-label={label}>
       <ResponsiveContainer width="100%" height="100%">
         <PieChart>
-          <Pie data={data} dataKey="value" nameKey="name" innerRadius={55} outerRadius={85} paddingAngle={2}>
+          <Pie data={data} dataKey="value" nameKey="name" cy="42%" innerRadius="45%" outerRadius="70%" paddingAngle={2}>
             {data.map((_, i) => <Cell key={i} fill={PALETTE[i % PALETTE.length]} />)}
           </Pie>
           <Tooltip />
-          <Legend verticalAlign="bottom" height={36} />
+          <Legend verticalAlign="bottom" wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
         </PieChart>
       </ResponsiveContainer>
     </div>

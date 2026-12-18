@@ -4,7 +4,7 @@
  */
 export const TA: Record<string, string> = {
   // navigation and footer
-  'Skip to content': 'உள்ளடக்கத்திற்குச் செல்', Home: 'முகப்பு', About: 'எங்களைப் பற்றி', 'How it works': 'செயல்முறை', Requirements: 'தேவைகள்', Leaderboard: 'முன்னணிப் பட்டியல்', FAQ: 'கேள்விகள்', Contact: 'தொடர்பு', 'Log in': 'உள்நுழைக', Register: 'பதிவு', Requests: 'கோரிக்கைகள்', 'Become a donor': 'கொடையாளராகுங்கள்', Dashboard: 'டாஷ்போர்டு', 'Open dashboard': 'டாஷ்போர்டைத் திற',
+  'Skip to content': 'உள்ளடக்கத்திற்குச் செல்', Home: 'முகப்பு', History: 'வரலாறு', Records: 'பதிவுகள்', Certs: 'சான்றுகள்', About: 'எங்களைப் பற்றி', 'How it works': 'செயல்முறை', Requirements: 'தேவைகள்', Leaderboard: 'முன்னணிப் பட்டியல்', FAQ: 'கேள்விகள்', Contact: 'தொடர்பு', 'Log in': 'உள்நுழைக', Register: 'பதிவு', Requests: 'கோரிக்கைகள்', 'Become a donor': 'கொடையாளராகுங்கள்', Dashboard: 'டாஷ்போர்டு', 'Open dashboard': 'டாஷ்போர்டைத் திற',
   'Open menu': 'பட்டியலைத் திற', 'Close menu': 'பட்டியலை மூடு', Platform: 'தளம்', Organisation: 'அமைப்பு', Account: 'கணக்கு', 'Blood requirements': 'இரத்தத் தேவைகள்', Privacy: 'தனியுரிமை', Terms: 'விதிமுறைகள்', 'Donor / admin login': 'கொடையாளர் / நிர்வாகி உள்நுழைவு', 'Create account': 'கணக்கை உருவாக்கு',
   '(Dhaanam) means giving. A non-profit, volunteer initiative, free for donors and hospitals.': '(Dhaanam) என்றால் கொடை. இலாப நோக்கற்ற தன்னார்வ முயற்சி; கொடையாளர்களுக்கும் மருத்துவமனைகளுக்கும் இலவசம்.',
   'Dhaanam never decides medical eligibility — qualified medical staff always do.': 'மருத்துவத் தகுதியை Dhaanam ஒருபோதும் தீர்மானிப்பதில்லை — தகுதி பெற்ற மருத்துவப் பணியாளர்களே தீர்மானிப்பர்.',

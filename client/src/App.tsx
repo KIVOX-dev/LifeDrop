@@ -40,10 +40,10 @@ const A = {
 };
 
 const donorNav = [
-  { to: '/dashboard', label: 'Overview', icon: <LayoutDashboard />, end: true },
-  { to: '/dashboard/donations', label: 'My donations', icon: <History /> },
-  { to: '/dashboard/upload', label: 'Upload certificate', icon: <FileUp /> },
-  { to: '/dashboard/points', label: 'Points & rank', icon: <Award /> },
+  { to: '/dashboard', label: 'Overview', short: 'Home', icon: <LayoutDashboard />, end: true },
+  { to: '/dashboard/donations', label: 'My donations', short: 'History', icon: <History /> },
+  { to: '/dashboard/upload', label: 'Upload certificate', short: 'Upload', icon: <FileUp /> },
+  { to: '/dashboard/points', label: 'Points & rank', short: 'Points', icon: <Award /> },
   { to: '/dashboard/requirements', label: 'Blood requirements', icon: <Droplet /> },
   { to: '/dashboard/notifications', label: 'Notifications', icon: <Bell /> },
   { to: '/dashboard/assistant', label: 'Help assistant', icon: <Bot /> },
@@ -52,10 +52,10 @@ const donorNav = [
 ];
 
 const adminNav = (superAdmin: boolean) => [
-  { to: '/admin', label: 'Dashboard', icon: <LayoutDashboard />, end: true },
+  { to: '/admin', label: 'Dashboard', short: 'Home', icon: <LayoutDashboard />, end: true },
   { to: '/admin/donors', label: 'Donors', icon: <Users /> },
-  { to: '/admin/donations', label: 'Donation records', icon: <ClipboardList /> },
-  { to: '/admin/certificates', label: 'Certificates', icon: <FileCheck2 /> },
+  { to: '/admin/donations', label: 'Donation records', short: 'Records', icon: <ClipboardList /> },
+  { to: '/admin/certificates', label: 'Certificates', short: 'Certs', icon: <FileCheck2 /> },
   { to: '/admin/requirements', label: 'Blood requirements', icon: <Megaphone /> },
   { to: '/admin/leaderboard', label: 'Leaderboard', icon: <Trophy /> },
   { to: '/admin/email-logs', label: 'Email logs', icon: <Mail /> },
