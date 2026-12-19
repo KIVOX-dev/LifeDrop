@@ -17,12 +17,13 @@ export function Logo({ className, variant = 'nav' }: { className?: string; light
 }
 
 /* ---------------------------------- guards ---------------------------------- */
-export function ProtectedRoute({ roles, children }: { roles?: Role[]; children?: ReactNode }) {
-  const { user, loading } = useAuth();
+export function ProtectedRoute({ roles, requireProfile, children }: { roles?: Role[]; /** Members must finish setting up their profile first. */ requireProfile?: boolean; children?: ReactNode }) {
+  const { user, profile, loading } = useAuth();
   const loc = useLocation();
   if (loading) return <div className="grid min-h-screen place-items-center"><Skeleton className="h-10 w-40" /></div>;
   if (!user) return <Navigate to="/login" replace state={{ from: loc.pathname }} />;
   if (roles && !roles.includes(user.role)) return <Navigate to={isMember(user.role) ? '/dashboard' : '/admin'} replace />;
+  if (requireProfile && isMember(user.role) && !profile) return <Navigate to="/setup-profile" replace />;
   return <>{children ?? <Outlet />}</>;
 }
 

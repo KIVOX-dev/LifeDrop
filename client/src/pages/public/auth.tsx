@@ -2,14 +2,14 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, MailCheck, XCircle } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { z } from 'zod';
-import { Button, Card, Field, Input, Select, Textarea } from '@/components/ui/primitives';
+import { Button, Card, Field, Input, Select, Skeleton, Textarea } from '@/components/ui/primitives';
 import { api, errorMessage, post } from '@/lib/api';
 import { useSeo } from '@/lib/hooks';
 import { isMember } from '@/lib/roles';
-import { loginSchema, passwordRule, registerSchema, RegisterForm } from '@/lib/schemas';
+import { AccountForm, accountSchema, loginSchema, passwordRule, ProfileSetupForm, profileSetupSchema } from '@/lib/schemas';
 import { BLOOD_GROUPS, cn, MAX_UPLOAD_MB, todayISO } from '@/lib/utils';
 import { Logo } from '@/components/layout/layouts';
 import { useAuth } from '@/store/auth';
@@ -66,37 +66,89 @@ export function LoginPage() {
   );
 }
 
-const REGISTER_STEPS: { title: string; hint: string; fields: (keyof RegisterForm)[] }[] = [
-  { title: 'Account', hint: 'Who you are and how you sign in', fields: ['fullName', 'email', 'phone', 'dateOfBirth', 'password', 'confirmPassword'] },
-  { title: 'Donor details', hint: 'Blood group and where you live', fields: ['bloodGroup', 'gender', 'city', 'state', 'country', 'address'] },
-  { title: 'Finish', hint: 'Emergency contact and consent', fields: ['emergencyName', 'emergencyPhone', 'acceptPrivacy', 'acceptTerms'] },
-];
-const LAST_STEP = REGISTER_STEPS.length - 1;
+/* ----------------------------- sign-up: two short steps ----------------------------- */
+const SIGNUP_STEPS = [['Create account', 'Your name, email and a password'], ['Set up profile', 'Blood group and where you live'], ['Start', 'Your dashboard']] as const;
+
+/** Red progress panel + the form beside it. The same frame is used for both steps so it feels like one journey. */
+export function SignupShell({ step, title, subtitle, children }: { step: 0 | 1; title: string; subtitle: string; children: React.ReactNode }) {
+  return (
+    <div className="container max-w-5xl pb-10 pt-28">
+      <div className="enter overflow-hidden rounded-2xl border shadow-float lg:grid lg:grid-cols-[18rem_1fr]">
+        <aside className="on-red p-5 lg:flex lg:flex-col lg:p-7">
+          <h1 className="font-display text-2xl leading-tight lg:text-3xl">{title}</h1>
+          <p className="mt-2 text-sm text-white/80">{subtitle}</p>
+          <ol className="mt-5 grid grid-cols-3 gap-2 lg:mt-8 lg:grid-cols-1 lg:gap-1" aria-label="Sign-up progress">
+            {SIGNUP_STEPS.map(([name, hint], i) => (
+              <li key={name} aria-current={i === step ? 'step' : undefined} className={cn('flex flex-col items-center gap-2 rounded-lg p-2 text-center lg:flex-row lg:gap-3 lg:text-left', i === step && 'bg-white/10')}>
+                <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-full border text-sm font-semibold', i <= step ? 'border-white bg-white text-primary' : 'border-white/40 text-white/70')}>{i < step ? <Check className="h-4 w-4" aria-hidden /> : i + 1}</span>
+                <span><span className="block text-xs font-semibold lg:text-sm">{name}</span><span className="hidden text-xs text-white/70 lg:block">{hint}</span></span>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/25" aria-hidden><div className="h-full origin-left bg-white transition-transform duration-500 ease-fluid" style={{ transform: `scaleX(${(step + 1) / SIGNUP_STEPS.length})` }} /></div>
+          <p className="mt-auto hidden pt-8 text-xs text-white/70 lg:block">Dhaanam never decides medical eligibility. Qualified medical staff always do.</p>
+        </aside>
+        <div className="bg-card p-5 sm:p-8">{children}</div>
+      </div>
+    </div>
+  );
+}
 
 export function RegisterPage() {
-  useSeo('Become a donor', 'Register as a blood donor on Dhaanam and get notified about verified blood requirements.');
+  useSeo('Become a donor', 'Register as a blood donor on Dhaanam and get notified about verified blood requests.');
   const { register: signUp } = useAuth();
+  const navigate = useNavigate();
+  const [error, setError] = useState('');
+  const { register, handleSubmit, formState: { errors: e, isSubmitting } } = useForm<AccountForm>({ resolver: zodResolver(accountSchema) as any, defaultValues: { acceptPrivacy: false, acceptTerms: false } });
+
+  return (
+    <SignupShell step={0} title="Become a Dhaanam donor" subtitle="Create your account first. Next you will set up your profile.">
+      <form noValidate className="space-y-4" onSubmit={handleSubmit(async (v) => {
+        setError('');
+        try {
+          const { confirmPassword, ...account } = v;
+          await signUp(account);
+          toast.success('Account created! Check your inbox to verify your email.');
+          navigate('/setup-profile', { replace: true });
+        } catch (err) { setError(errorMessage(err, 'Registration failed')); }
+      })}>
+        {error && <p role="alert" className="rounded-lg bg-destructive-soft p-3 text-sm font-medium text-destructive">{error}</p>}
+        <Field label="Full name" htmlFor="fullName" error={e.fullName?.message}><Input id="fullName" autoComplete="name" aria-invalid={!!e.fullName} {...register('fullName')} /></Field>
+        <Field label="Email" htmlFor="email" error={e.email?.message}><Input id="email" type="email" autoComplete="email" aria-invalid={!!e.email} {...register('email')} /></Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Password" htmlFor="password" error={e.password?.message} hint="8+ characters with upper, lower case and a number"><Input id="password" type="password" autoComplete="new-password" aria-invalid={!!e.password} {...register('password')} /></Field>
+          <Field label="Confirm password" htmlFor="confirmPassword" error={e.confirmPassword?.message}><Input id="confirmPassword" type="password" autoComplete="new-password" aria-invalid={!!e.confirmPassword} {...register('confirmPassword')} /></Field>
+        </div>
+        <div className="space-y-3 rounded-lg bg-muted/60 p-4 text-sm">
+          <label className="flex items-start gap-3"><input type="checkbox" className="mt-1 h-4 w-4 accent-primary" {...register('acceptPrivacy')} /><span>I have read and accept the <Link target="_blank" className="font-semibold text-primary underline" to="/privacy">Privacy Policy</Link> and consent to Dhaanam processing my personal and blood group information.</span></label>
+          {e.acceptPrivacy && <p role="alert" className="text-xs font-medium text-destructive">{e.acceptPrivacy.message}</p>}
+          <label className="flex items-start gap-3"><input type="checkbox" className="mt-1 h-4 w-4 accent-primary" {...register('acceptTerms')} /><span>I accept the <Link target="_blank" className="font-semibold text-primary underline" to="/terms">Terms &amp; Conditions</Link> and understand Dhaanam does not provide medical advice or eligibility decisions.</span></label>
+          {e.acceptTerms && <p role="alert" className="text-xs font-medium text-destructive">{e.acceptTerms.message}</p>}
+        </div>
+        <Button type="submit" size="lg" className="w-full" loading={isSubmitting}>Create my account<ArrowRight className="h-4 w-4" aria-hidden /></Button>
+        <p className="text-center text-sm text-muted-foreground">Already registered? <Link className="font-semibold text-primary" to="/login">Log in</Link></p>
+      </form>
+    </SignupShell>
+  );
+}
+
+/** Shown once, straight after sign-up, and again at login until it is finished. The dashboard stays locked until then. */
+export function SetupProfilePage() {
+  useSeo('Set up your profile');
+  const { user, profile, loading, setProfile, logout } = useAuth();
   const navigate = useNavigate();
   const [error, setError] = useState('');
   const [picture, setPicture] = useState<File | null>(null);
   const [pictureError, setPictureError] = useState('');
-  const { register, handleSubmit, trigger, getValues, setError: setFieldError, formState: { errors, isSubmitting } } = useForm<RegisterForm>({
-    resolver: zodResolver(registerSchema) as any,
-    defaultValues: { city: '', state: 'Tamil Nadu', country: 'India', acceptPrivacy: false, acceptTerms: false, gender: '' },
+  const { register, handleSubmit, formState: { errors: e, isSubmitting } } = useForm<ProfileSetupForm>({
+    resolver: zodResolver(profileSetupSchema) as any,
+    defaultValues: { country: 'India', state: 'Tamil Nadu', city: '', gender: '', bloodGroup: '' as any, isAvailable: true, requirementAlerts: true, phone: '', dateOfBirth: '', address: '', emergencyName: '', emergencyPhone: '' },
   });
-  const e = errors;
-  const [step, setStep] = useState(0);
-  const go = (n: number) => { setStep(n); window.scrollTo?.(0, 0); };
-  const next = async () => {
-    const valid = await trigger(REGISTER_STEPS[step].fields);
-    // the schema-wide password match only runs once every field is valid, so check it here too
-    if (step === 0 && getValues('password') !== getValues('confirmPassword')) {
-      setFieldError('confirmPassword', { message: 'Passwords do not match' });
-      return;
-    }
-    if (valid) go(step + 1);
-  };
-  const stepClass = (n: number) => cn('space-y-4', n === step ? 'step-in' : 'hidden');
+
+  if (loading) return <div className="container max-w-3xl pt-32"><Skeleton className="h-96" /></div>;
+  if (!user) return <Navigate to="/login" replace state={{ from: '/setup-profile' }} />;
+  if (!isMember(user.role)) return <Navigate to="/admin" replace />;
+  if (profile) return <Navigate to="/dashboard" replace />;
 
   const onPick = (f?: File) => {
     setPictureError('');
@@ -107,125 +159,75 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="container max-w-5xl pb-10 pt-28">
-      <div className="enter overflow-hidden rounded-2xl border shadow-float lg:grid lg:grid-cols-[18rem_1fr]">
-        <aside className="on-red p-5 lg:flex lg:flex-col lg:p-7">
-          <h1 className="font-display text-2xl leading-tight lg:text-3xl">Become a Dhaanam donor</h1>
-          <p className="mt-2 text-sm text-white/80">Takes about two minutes. Your details stay private.</p>
-          <ol className="mt-5 grid grid-cols-3 gap-2 lg:mt-8 lg:grid-cols-1 lg:gap-1">
-            {REGISTER_STEPS.map((st, i) => (
-              <li key={st.title}>
-                <button type="button" disabled={i >= step} aria-current={i === step ? 'step' : undefined} onClick={() => go(i)}
-                  className={cn('flex w-full flex-col items-center gap-2 rounded-lg p-2 text-center transition-colors lg:flex-row lg:gap-3 lg:text-left', i === step && 'bg-white/10', i < step && 'hover:bg-white/10')}>
-                  <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-full border text-sm font-semibold transition-colors duration-300', i <= step ? 'border-white bg-white text-primary' : 'border-white/40 text-white/70')}>
-                    {i < step ? <Check className="h-4 w-4" aria-hidden /> : i + 1}
-                  </span>
-                  <span>
-                    <span className="block text-xs font-semibold lg:text-sm">{st.title}</span>
-                    <span className="hidden text-xs text-white/70 lg:block">{st.hint}</span>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/25" aria-hidden>
-            <div className="h-full origin-left bg-white transition-transform duration-500 ease-fluid" style={{ transform: `scaleX(${(step + 1) / REGISTER_STEPS.length})` }} />
+    <SignupShell step={1} title="Set up your profile" subtitle={`Welcome, ${user.fullName.split(' ')[0]}. One last step before your dashboard.`}>
+      <form noValidate className="space-y-6" onSubmit={handleSubmit(async (v) => {
+        setError('');
+        try {
+          const { emergencyName, emergencyPhone, gender, ...rest } = v;
+          const out = await post('/donors/profile', {
+            ...rest,
+            ...(gender ? { gender } : {}),
+            ...(emergencyName || emergencyPhone ? { emergencyContact: { name: emergencyName || undefined, phone: emergencyPhone || undefined } } : {}),
+          });
+          if (picture) {
+            const fd = new FormData();
+            fd.append('picture', picture);
+            await api.post('/donors/profile/picture', fd).catch(() => toast.warning('Profile saved, but the picture could not be uploaded. Add it later in your profile.'));
+          }
+          setProfile(out.profile);
+          toast.success('Profile ready. Welcome to Dhaanam!');
+          navigate('/dashboard', { replace: true });
+        } catch (err) { setError(errorMessage(err, 'Could not save your profile')); }
+      })}>
+        {error && <p role="alert" className="rounded-lg bg-destructive-soft p-3 text-sm font-medium text-destructive">{error}</p>}
+
+        <fieldset className="space-y-4">
+          <legend className="mb-1 text-sm font-semibold text-primary">About you</legend>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field label="Phone number" htmlFor="phone" error={e.phone?.message}><Input id="phone" type="tel" autoComplete="tel" placeholder="+91 98765 43210" aria-invalid={!!e.phone} {...register('phone')} /></Field>
+            <Field label="Date of birth" htmlFor="dob" error={e.dateOfBirth?.message}><Input id="dob" type="date" max={todayISO()} aria-invalid={!!e.dateOfBirth} {...register('dateOfBirth')} /></Field>
+            <Field label="Gender (optional)" htmlFor="gender"><Select id="gender" {...register('gender')}><option value="">Prefer not to say</option><option value="FEMALE">Female</option><option value="MALE">Male</option><option value="OTHER">Other</option></Select></Field>
           </div>
-          <p className="mt-auto hidden pt-8 text-xs text-white/70 lg:block">Dhaanam never decides medical eligibility. Qualified medical staff always do.</p>
-        </aside>
+        </fieldset>
 
-        <form
-          noValidate
-          className="flex min-h-[30rem] flex-col bg-card p-5 sm:p-8"
-          onKeyDown={(ev) => {
-            const t = ev.target as HTMLElement;
-            if (ev.key === 'Enter' && step < LAST_STEP && t.tagName === 'INPUT') { ev.preventDefault(); void next(); }
-          }}
-          onSubmit={handleSubmit(async (v) => {
-            setError('');
-            try {
-              const { confirmPassword, emergencyName, emergencyPhone, gender, ...rest } = v;
-              await signUp({
-                ...rest,
-                ...(gender ? { gender } : {}),
-                ...(emergencyName || emergencyPhone ? { emergencyContact: { name: emergencyName || undefined, phone: emergencyPhone || undefined } } : {}),
-              });
-              if (picture) {
-                const fd = new FormData();
-                fd.append('picture', picture);
-                await api.post('/donors/profile/picture', fd).catch(() => toast.warning('Account created, but the picture could not be uploaded. Add it later in your profile.'));
-              }
-              toast.success('Account created! Check your inbox to verify your email.');
-              navigate('/dashboard', { replace: true });
-            } catch (err) { setError(errorMessage(err, 'Registration failed')); }
-          }, (invalid) => {
-            const first = REGISTER_STEPS.findIndex((st) => st.fields.some((f) => f in invalid));
-            if (first >= 0) go(first);
-          })}
-        >
-          <div className="mb-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">Step {step + 1} of {REGISTER_STEPS.length}</p>
-            <h2 className="mt-1 font-display text-xl">{REGISTER_STEPS[step].title}</h2>
+        <fieldset className="space-y-4">
+          <legend className="mb-1 text-sm font-semibold text-primary">Blood group</legend>
+          <Field label="Your blood group" htmlFor="bloodGroup" error={e.bloodGroup?.message} hint="Used only to choose who is alerted. Medical staff decide whether you can donate.">
+            <Select id="bloodGroup" aria-invalid={!!e.bloodGroup} {...register('bloodGroup')}><option value="" disabled>Select…</option>{BLOOD_GROUPS.map((g) => <option key={g}>{g}</option>)}</Select>
+          </Field>
+        </fieldset>
+
+        <fieldset className="space-y-4">
+          <legend className="mb-1 text-sm font-semibold text-primary">Where you live</legend>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field label="City" htmlFor="city" error={e.city?.message}><Input id="city" autoComplete="address-level2" aria-invalid={!!e.city} {...register('city')} /></Field>
+            <Field label="State" htmlFor="state" error={e.state?.message}><Input id="state" autoComplete="address-level1" aria-invalid={!!e.state} {...register('state')} /></Field>
+            <Field label="Country" htmlFor="country" error={e.country?.message}><Input id="country" autoComplete="country-name" aria-invalid={!!e.country} {...register('country')} /></Field>
           </div>
-          {error && <p role="alert" className="rounded-lg bg-destructive-soft p-3 text-sm font-medium text-destructive">{error}</p>}
+          <Field label="Address" htmlFor="address" error={e.address?.message}><Textarea id="address" rows={2} autoComplete="street-address" aria-invalid={!!e.address} {...register('address')} /></Field>
+        </fieldset>
 
-          <fieldset className={stepClass(0)}>
-            <legend className="sr-only">Account</legend>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Full name" htmlFor="fullName" error={e.fullName?.message}><Input id="fullName" autoComplete="name" aria-invalid={!!e.fullName} {...register('fullName')} /></Field>
-              <Field label="Email" htmlFor="email" error={e.email?.message}><Input id="email" type="email" autoComplete="email" aria-invalid={!!e.email} {...register('email')} /></Field>
-              <Field label="Phone number" htmlFor="phone" error={e.phone?.message}><Input id="phone" type="tel" autoComplete="tel" placeholder="+91 98765 43210" aria-invalid={!!e.phone} {...register('phone')} /></Field>
-              <Field label="Date of birth" htmlFor="dob" error={e.dateOfBirth?.message}><Input id="dob" type="date" max={todayISO()} aria-invalid={!!e.dateOfBirth} {...register('dateOfBirth')} /></Field>
-              <Field label="Password" htmlFor="password" error={e.password?.message} hint="8+ characters with upper, lower case and a number"><Input id="password" type="password" autoComplete="new-password" aria-invalid={!!e.password} {...register('password')} /></Field>
-              <Field label="Confirm password" htmlFor="confirmPassword" error={e.confirmPassword?.message}><Input id="confirmPassword" type="password" autoComplete="new-password" aria-invalid={!!e.confirmPassword} {...register('confirmPassword')} /></Field>
-            </div>
-          </fieldset>
-
-          <fieldset className={stepClass(1)}>
-            <legend className="sr-only">Donor details</legend>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Blood group" htmlFor="bloodGroup" error={e.bloodGroup?.message}>
-                <Select id="bloodGroup" defaultValue="" aria-invalid={!!e.bloodGroup} {...register('bloodGroup')}><option value="" disabled>Select…</option>{BLOOD_GROUPS.map((g) => <option key={g}>{g}</option>)}</Select>
-              </Field>
-              <Field label="Gender (optional)" htmlFor="gender">
-                <Select id="gender" {...register('gender')}><option value="">Prefer not to say</option><option value="FEMALE">Female</option><option value="MALE">Male</option><option value="OTHER">Other</option></Select>
-              </Field>
-              <Field label="City" htmlFor="city" error={e.city?.message}><Input id="city" autoComplete="address-level2" aria-invalid={!!e.city} {...register('city')} /></Field>
-              <Field label="State" htmlFor="state" error={e.state?.message}><Input id="state" autoComplete="address-level1" aria-invalid={!!e.state} {...register('state')} /></Field>
-              <Field label="Country" htmlFor="country" error={e.country?.message}><Input id="country" autoComplete="country-name" aria-invalid={!!e.country} {...register('country')} /></Field>
-              <Field label="Profile picture (optional)" htmlFor="picture" error={pictureError}>
-                <Input id="picture" type="file" accept="image/png,image/jpeg" className="h-auto py-1.5" onChange={(ev) => onPick(ev.target.files?.[0])} />
-              </Field>
-            </div>
-            <Field label="Address" htmlFor="address" error={e.address?.message}><Textarea id="address" rows={2} className="min-h-[72px]" autoComplete="street-address" aria-invalid={!!e.address} {...register('address')} /></Field>
-          </fieldset>
-
-          <div className={stepClass(2)}>
-          <fieldset className="space-y-3">
-            <legend className="mb-1 text-sm font-semibold text-primary">Emergency contact (optional)</legend>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Contact name" htmlFor="emName"><Input id="emName" {...register('emergencyName')} /></Field>
-              <Field label="Contact phone" htmlFor="emPhone" error={e.emergencyPhone?.message}><Input id="emPhone" type="tel" {...register('emergencyPhone')} /></Field>
-            </div>
-          </fieldset>
-
-          <div className="space-y-3 rounded-lg bg-muted/60 p-4 text-sm">
-            <label className="flex items-start gap-3"><input type="checkbox" className="mt-1 h-4 w-4 accent-primary" {...register('acceptPrivacy')} /><span>I have read and accept the <Link target="_blank" className="font-semibold text-primary underline" to="/privacy">Privacy Policy</Link> and consent to Dhaanam processing my personal and blood group information.</span></label>
-            {e.acceptPrivacy && <p role="alert" className="text-xs font-medium text-destructive">{e.acceptPrivacy.message}</p>}
-            <label className="flex items-start gap-3"><input type="checkbox" className="mt-1 h-4 w-4 accent-primary" {...register('acceptTerms')} /><span>I accept the <Link target="_blank" className="font-semibold text-primary underline" to="/terms">Terms &amp; Conditions</Link> and understand Dhaanam does not provide medical advice or eligibility decisions.</span></label>
-            {e.acceptTerms && <p role="alert" className="text-xs font-medium text-destructive">{e.acceptTerms.message}</p>}
+        <fieldset className="space-y-4">
+          <legend className="mb-1 text-sm font-semibold text-primary">Emergency contact and photo (optional)</legend>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field label="Contact name" htmlFor="emName"><Input id="emName" {...register('emergencyName')} /></Field>
+            <Field label="Contact phone" htmlFor="emPhone" error={e.emergencyPhone?.message}><Input id="emPhone" type="tel" {...register('emergencyPhone')} /></Field>
+            <Field label="Profile picture" htmlFor="picture" error={pictureError}><Input id="picture" type="file" accept="image/png,image/jpeg" className="h-auto py-1.5" onChange={(ev) => onPick(ev.target.files?.[0])} /></Field>
           </div>
-          </div>
+        </fieldset>
 
-          <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-6">
-            <Button type="button" variant="outline" size="lg" className={cn(step === 0 && 'hidden')} onClick={() => go(step - 1)}><ArrowLeft className="h-4 w-4" aria-hidden />Back</Button>
-            {step < LAST_STEP && <Button key="next" type="button" size="lg" className="ml-auto" onClick={() => void next()}>Continue<ArrowRight className="h-4 w-4" aria-hidden /></Button>}
-            <Button key="submit" type="submit" size="lg" className={cn('ml-auto', step < LAST_STEP && 'hidden')} loading={isSubmitting}>Create my account</Button>
-          </div>
-          <p className="mt-4 text-center text-sm text-muted-foreground">Already registered? <Link className="font-semibold text-primary" to="/login">Log in</Link></p>
-        </form>
-      </div>
-    </div>
+        <fieldset className="space-y-3 rounded-lg bg-muted/60 p-4 text-sm">
+          <legend className="sr-only">Alerts</legend>
+          <label className="flex items-start gap-3"><input type="checkbox" className="mt-1 h-4 w-4 accent-primary" {...register('isAvailable')} /><span><span className="font-semibold">I am available to donate.</span> You can pause this any time from your dashboard.</span></label>
+          <label className="flex items-start gap-3"><input type="checkbox" className="mt-1 h-4 w-4 accent-primary" {...register('requirementAlerts')} /><span><span className="font-semibold">Email me when a request matches my blood group.</span> Only verified requests, and you can unsubscribe in one tap.</span></label>
+        </fieldset>
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <button type="button" className="min-h-11 text-sm font-semibold text-muted-foreground hover:text-foreground" onClick={async () => { await logout(); navigate('/'); }}>Log out</button>
+          <Button type="submit" size="lg" loading={isSubmitting}>Save and go to my dashboard<ArrowRight className="h-4 w-4" aria-hidden /></Button>
+        </div>
+      </form>
+    </SignupShell>
   );
 }
 

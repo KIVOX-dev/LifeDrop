@@ -96,3 +96,33 @@ export const requestBloodSchema = z.object({
   doctorRecommendation: z.string().trim().max(500).optional(),
 });
 export type RequestBloodForm = z.input<typeof requestBloodSchema>;
+
+/** Step one of sign-up: just the account. */
+export const accountSchema = z
+  .object({
+    fullName: z.string().trim().min(2, 'Enter your full name').max(100),
+    email: z.string().trim().min(1, 'Email is required').email('Enter a valid email'),
+    password: passwordRule,
+    confirmPassword: z.string(),
+    acceptPrivacy: z.boolean().refine((v) => v, 'You must accept the privacy policy'),
+    acceptTerms: z.boolean().refine((v) => v, 'You must accept the terms'),
+  })
+  .refine((d) => d.password === d.confirmPassword, { path: ['confirmPassword'], message: 'Passwords do not match' });
+export type AccountForm = z.infer<typeof accountSchema>;
+
+/** Step two: the donor profile. */
+export const profileSetupSchema = z.object({
+  phone,
+  dateOfBirth: z.string().min(1, 'Date of birth is required').refine(isAdult, 'You must be at least 18 years old'),
+  gender: z.enum(['', 'MALE', 'FEMALE', 'OTHER', 'PREFER_NOT_TO_SAY']).optional(),
+  bloodGroup: z.enum(BLOOD_GROUPS, { message: 'Select your blood group' }),
+  city: z.string().trim().min(1, 'City is required').max(80),
+  state: z.string().trim().min(1, 'State is required').max(80),
+  country: z.string().trim().min(1, 'Country is required').max(80),
+  address: z.string().trim().min(5, 'Enter your address').max(300),
+  emergencyName: z.string().trim().max(100).optional(),
+  emergencyPhone: z.union([phone, z.literal('')]).optional(),
+  isAvailable: z.boolean(),
+  requirementAlerts: z.boolean(),
+});
+export type ProfileSetupForm = z.infer<typeof profileSetupSchema>;

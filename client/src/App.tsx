@@ -4,7 +4,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { DashboardShell, ProtectedRoute, PublicLayout } from '@/components/layout/layouts';
 import { Skeleton } from '@/components/ui/primitives';
 import { AboutPage, ContactPage, FaqPage, HomePage, HowItWorksPage, LeaderboardPage, NotFoundPage, PrivacyPage, RequirementsPage, TermsPage } from '@/pages/public/pages';
-import { ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage, VerifyEmailPage } from '@/pages/public/auth';
+import { ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage, SetupProfilePage, VerifyEmailPage } from '@/pages/public/auth';
 import { MEMBER_ROLES } from '@/lib/roles';
 import { useAuth } from '@/store/auth';
 
@@ -88,13 +88,14 @@ export default function App() {
           <Route path="terms" element={<TermsPage />} />
           <Route path="login" element={<LoginPage />} />
           <Route path="register" element={<RegisterPage />} />
+          <Route path="setup-profile" element={<SetupProfilePage />} />
           <Route path="forgot-password" element={<ForgotPasswordPage />} />
           <Route path="reset-password" element={<ResetPasswordPage />} />
           <Route path="verify-email" element={<VerifyEmailPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
 
-        <Route element={<ProtectedRoute roles={MEMBER_ROLES} />}>
+        <Route element={<ProtectedRoute roles={MEMBER_ROLES} requireProfile />}>
           <Route path="dashboard" element={<DashboardShell nav={donorNav} title="Donor" notificationsPath="/dashboard/notifications" />}>
             <Route index element={<D.Overview />} />
             <Route path="donations" element={<D.Donations />} />
