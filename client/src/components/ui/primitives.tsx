@@ -2,8 +2,8 @@ import { Slot } from '@radix-ui/react-slot';
 import * as LabelPrimitive from '@radix-ui/react-label';
 import * as SwitchPrimitive from '@radix-ui/react-switch';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { Loader2 } from 'lucide-react';
-import { ButtonHTMLAttributes, forwardRef, HTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import { ButtonHTMLAttributes, forwardRef, useState, HTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react';
 import { cn, statusTone } from '@/lib/utils';
 
 /* ---------------------------------- Button ---------------------------------- */
@@ -41,9 +41,20 @@ Button.displayName = 'Button';
 
 /* ----------------------------------- Inputs ----------------------------------- */
 const field = 'w-full rounded-sm border border-ink/20 bg-card px-3.5 transition-colors focus:border-primary text-sm placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:bg-muted aria-[invalid=true]:border-destructive';
-export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(({ className, ...p }, ref) => (
-  <input ref={ref} className={cn(field, 'h-11 sm:h-10', className)} {...p} />
-));
+/** Every password field gets a show / hide button, so nobody has to guess what they typed on a phone keyboard. */
+export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(({ className, type, ...p }, ref) => {
+  const [show, setShow] = useState(false);
+  if (type !== 'password') return <input ref={ref} type={type} className={cn(field, 'h-11 sm:h-10', className)} {...p} />;
+  return (
+    <div className="relative">
+      <input ref={ref} type={show ? 'text' : 'password'} className={cn(field, 'h-11 pr-12 sm:h-10', className)} {...p} />
+      <button type="button" onClick={() => setShow((v) => !v)} aria-label={show ? 'Hide password' : 'Show password'} aria-pressed={show}
+        className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-sm text-muted-foreground transition-colors hover:text-foreground">
+        {show ? <EyeOff className="h-[18px] w-[18px]" aria-hidden /> : <Eye className="h-[18px] w-[18px]" aria-hidden />}
+      </button>
+    </div>
+  );
+});
 Input.displayName = 'Input';
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(({ className, ...p }, ref) => (
   <textarea ref={ref} className={cn(field, 'min-h-[88px] py-2', className)} {...p} />
