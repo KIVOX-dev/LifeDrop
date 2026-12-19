@@ -7,7 +7,8 @@ import { Role } from '../utils/common';
 /**
  * Demo accounts, one for every role.
  *   npm run seed:demo                 create (or reset) two ordinary donor accounts
- *   npm run seed:demo -- --all-roles  also create volunteer, verifier, admin and super admin (local testing only)
+ *   npm run seed:demo -- --staff      also create a volunteer, a verifier and an admin (never a super admin)
+ *   npm run seed:demo -- --all-roles  everything, including a super admin (local testing only)
  *   npm run seed:demo -- --remove     delete every demo account again
  *
  * The default is donors only, because a live site must never have an administrator with a published password.
@@ -28,7 +29,8 @@ const demo: { role: Role; name: string; local: string; group?: string }[] = [
 
 async function main() {
   const everyRole = process.argv.includes('--all-roles');
-  const chosen = everyRole || process.argv.includes('--remove') ? demo : demo.filter((d) => d.role === 'USER');
+  const staff = process.argv.includes('--staff');
+  const chosen = everyRole || process.argv.includes('--remove') ? demo : demo.filter((d) => d.role === 'USER' || (staff && d.role !== 'SUPER_ADMIN'));
   if (env.isProd && !process.argv.includes('--i-know-this-is-production')) {
     throw new Error('Refusing to create demo accounts with a public password in production.');
   }
