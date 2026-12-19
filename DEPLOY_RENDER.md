@@ -4,7 +4,7 @@ One Render web service runs the API **and** serves the website from the same add
 [`Dockerfile`](Dockerfile)). A free Render Key Value store holds the email and reminder queue. MongoDB stays on Atlas.
 
 ```
-browser ──► https://dhaanam.onrender.com ──┬─ website (static files)
+browser ──► https://lifedrop-ct6s.onrender.com ──┬─ website (static files)
                                            └─ /api/v1/...  ──► MongoDB Atlas
                                                            ──► Render Key Value (queue)
                                                            ──► Brevo (email) · Backblaze B2 (certificates) · Groq (AI)
@@ -46,7 +46,7 @@ ever sees the Vercel address. That keeps the login cookie first-party, which is 
 refresh on Safari and phones (a direct cross-site call to onrender.com would not).
 
 1. [`client/vercel.json`](client/vercel.json) already contains the rewrite. Its destination is
-   `https://dhaanam.onrender.com`: **if Render gives your service a different address, edit that one line** and push.
+   `https://lifedrop-ct6s.onrender.com`: **if Render gives your service a different address, edit that one line** and push.
 2. Vercel project settings: *Root Directory* = `client`, framework Vite (build `npm run build`, output `dist`).
    Do **not** set `VITE_API_BASE_URL`; the default `/api/v1` is what the rewrite serves.
 3. The blueprint already sets `CLIENT_URL`, `API_BASE_URL` and `TRUST_PROXY=2` for this Vercel address.
