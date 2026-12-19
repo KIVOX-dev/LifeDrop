@@ -50,16 +50,14 @@ export function DonorOverview() {
       )}
 
       {profile && (
-        <Card className="mb-6 flex items-center justify-between gap-4 p-4 sm:p-5">
-          <div className="flex min-w-0 items-center gap-4">
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-primary font-display text-lg text-white">{profile.bloodGroup}</span>
-            <div className="min-w-0">
-              <p className="font-semibold">{profile.isAvailable ? 'You are available to donate' : 'You are paused'}</p>
-              <p className="text-sm text-muted-foreground">{profile.isAvailable ? 'You will be alerted when a request matches your blood group.' : 'You will not receive blood request alerts until you switch this on.'}</p>
-            </div>
-          </div>
-          <Switch aria-label="Available to donate" checked={profile.isAvailable} disabled={savingAvail}
+        <Card className="mb-5 p-4 sm:p-5">
+          <div className="flex items-center gap-3">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary font-display text-base text-white sm:h-12 sm:w-12 sm:text-lg">{profile.bloodGroup}</span>
+            <p className="min-w-0 flex-1 font-semibold">{profile.isAvailable ? 'You are available to donate' : 'You are paused'}</p>
+            <Switch aria-label="Available to donate" checked={profile.isAvailable} disabled={savingAvail}
             onCheckedChange={async (v) => { setSavingAvail(true); try { await patch('/donors/availability', { isAvailable: v }); setProfile({ ...profile, isAvailable: v }); toast.success(v ? 'You are available' : 'Alerts paused'); } catch (e) { toast.error(errorMessage(e)); } finally { setSavingAvail(false); } }} />
+          </div>
+          <p className="mt-2 text-sm text-muted-foreground">{profile.isAvailable ? 'You will be alerted when a request matches your blood group.' : 'You will not receive blood request alerts until you switch this on.'}</p>
         </Card>
       )}
 
@@ -67,7 +65,7 @@ export function DonorOverview() {
         <StatCard label="Verified donations" value={p?.totalVerifiedDonations ?? 0} icon={<Droplet className="h-5 w-5" />} loading={pts.loading} />
         <StatCard label="Reward points" value={(p?.totalPoints ?? 0).toLocaleString()} icon={<Award className="h-5 w-5" />} tone="warning" loading={pts.loading} hint="100 per verified certificate" />
         <StatCard label="Leaderboard rank" value={p?.rank ? `#${p.rank}` : '—'} icon={<Trophy className="h-5 w-5" />} tone="success" loading={pts.loading} hint={p?.rank ? undefined : 'Earn points to be ranked'} />
-        <StatCard label="Follow-up reminder" value={next ? fmtDate(next.scheduledFor) : '—'} icon={<CalendarClock className="h-5 w-5" />} tone="neutral" loading={donations.loading} hint={next ? 'A reminder to check eligibility' : 'Scheduled after a verified donation'} />
+        <StatCard label="Follow-up reminder" value={next ? fmtDate(next.scheduledFor, { day: 'numeric', month: 'short' }) : '—'} icon={<CalendarClock className="h-5 w-5" />} tone="neutral" loading={donations.loading} hint={next ? 'A reminder to check eligibility' : 'Scheduled after a verified donation'} />
       </div>
 
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-3">

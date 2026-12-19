@@ -91,9 +91,9 @@ Switch.displayName = 'Switch';
 
 /* ------------------------------------ Card ------------------------------------ */
 export const Card = ({ className, ...p }: HTMLAttributes<HTMLDivElement>) => <div className={cn('card', className)} {...p} />;
-export const CardHeader = ({ className, ...p }: HTMLAttributes<HTMLDivElement>) => <div className={cn('flex items-start justify-between gap-3 p-5 pb-3', className)} {...p} />;
+export const CardHeader = ({ className, ...p }: HTMLAttributes<HTMLDivElement>) => <div className={cn('flex items-center justify-between gap-3 p-4 pb-2 sm:p-5 sm:pb-3 [&>a]:-my-2 [&>button]:-my-2', className)} {...p} />;
 export const CardTitle = ({ className, ...p }: HTMLAttributes<HTMLHeadingElement>) => <h3 className={cn('text-base font-semibold', className)} {...p} />;
-export const CardContent = ({ className, ...p }: HTMLAttributes<HTMLDivElement>) => <div className={cn('p-5 pt-2', className)} {...p} />;
+export const CardContent = ({ className, ...p }: HTMLAttributes<HTMLDivElement>) => <div className={cn('p-4 pt-2 sm:p-5 sm:pt-2', className)} {...p} />;
 
 /* ------------------------------------ Badge ------------------------------------ */
 const tones = {
@@ -105,7 +105,7 @@ const tones = {
   brand: 'bg-accent text-accent-foreground',
 } as const;
 export function Badge({ tone = 'neutral', className, children }: { tone?: keyof typeof tones; className?: string; children: ReactNode }) {
-  return <span className={cn('inline-flex items-center rounded-sm px-2 py-0.5 text-xs font-semibold', tones[tone], className)}>{children}</span>;
+  return <span className={cn('inline-flex items-center whitespace-nowrap rounded-sm px-2 py-0.5 text-xs font-semibold', tones[tone], className)}>{children}</span>;
 }
 export const StatusBadge = ({ status }: { status: string }) => <Badge tone={statusTone[status] ?? 'neutral'}>{status.replace(/_/g, ' ')}</Badge>;
 
