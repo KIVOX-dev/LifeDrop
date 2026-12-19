@@ -10,8 +10,8 @@ import { queueEmail } from '../services/email.service';
 import { leaderboard, myRank } from '../services/points.service';
 import { cancelReminderForDonation } from '../services/reminder.service';
 import { randomKey, storage } from '../services/storage.service';
-import { ApiError, MEMBER_ROLES, asyncHandler, escapeRegex, ok, pageMeta, paginate, randomToken } from '../utils/common';
-import { bloodGroup, idParams, pageQuery, profileUpdateSchema } from './schemas';
+import { ApiError, MEMBER_ROLES, asyncHandler, created, escapeRegex, ok, pageMeta, paginate, randomToken } from '../utils/common';
+import { bloodGroup, idParams, pageQuery, profileUpdateSchema, profileSetupSchema } from './schemas';
 import bcrypt from 'bcrypt';
 
 const router = Router();
@@ -30,6 +30,29 @@ router.get(
     ]);
     if (!profile) throw ApiError.notFound('Profile not found');
     ok(res, { user, profile, rank });
+  }),
+);
+
+/** Step two of sign-up: create the profile. Only once; later changes go through PATCH /profile. */
+router.post(
+  '/profile',
+  ...donorOnly,
+  validate({ body: profileSetupSchema }),
+  asyncHandler(async (req, res) => {
+    const user = await User.findById(req.user!.id);
+    if (!user) throw ApiError.notFound('User not found');
+    if (await DonorProfile.exists({ user: user._id })) throw ApiError.conflict('Your profile is already set up. You can change it from Profile & privacy.');
+    const { requirementAlerts, isAvailable, ...b } = req.body;
+    const now = new Date();
+    const profile = await DonorProfile.create({
+      ...b,
+      user: user._id,
+      isAvailable,
+      preferences: { nonEssentialEmails: true, requirementAlerts, reminderEmails: true },
+      consent: { privacyAcceptedAt: user.consent?.privacyAcceptedAt ?? now, termsAcceptedAt: user.consent?.termsAcceptedAt ?? now, version: user.consent?.version ?? '1.0' },
+    });
+    await audit(req, 'PROFILE_CREATED', 'DonorProfile', profile._id);
+    created(res, { user, profile: profile.toObject() });
   }),
 );
 

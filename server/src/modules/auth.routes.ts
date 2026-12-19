@@ -52,10 +52,11 @@ router.post(
       email: b.email,
       passwordHash: await bcrypt.hash(b.password, BCRYPT_ROUNDS),
       role: 'USER',
+      consent: { privacyAcceptedAt: new Date(), termsAcceptedAt: new Date(), version: '1.0' },
     });
     try {
       const now = new Date();
-      await DonorProfile.create({
+      if (b.bloodGroup) await DonorProfile.create({
         user: user._id,
         phone: b.phone,
         dateOfBirth: b.dateOfBirth,

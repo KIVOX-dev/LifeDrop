@@ -33,7 +33,8 @@ export async function submitCertificate(
 ) {
   const { donationDay, donationDate } = parseDonationDay(input.donationDate);
   const [user, profile] = await Promise.all([User.findById(donorId), DonorProfile.findOne({ user: donorId })]);
-  if (!user || !profile) throw ApiError.notFound('Donor profile not found');
+  if (!user) throw ApiError.notFound('Donor not found');
+  if (!profile) throw new ApiError(409, 'Please set up your profile before uploading a certificate.', 'PROFILE_REQUIRED');
 
   if (await Donation.exists({ donor: donorId, donationDay, status: { $in: ['PENDING', 'VERIFIED'] }, deletedAt: null })) {
     throw ApiError.conflict('You already have a donation recorded for this date');

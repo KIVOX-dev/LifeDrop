@@ -31,11 +31,40 @@ const adult = (d: Date) => {
   return age >= 18 && age <= 100;
 };
 
-export const registerSchema = z.object({
-  fullName: text(100, 2),
-  email,
+const PROFILE_FIELDS = ['phone', 'dateOfBirth', 'bloodGroup', 'city', 'state', 'country', 'address'] as const;
+
+/**
+ * Sign-up. The account on its own is enough: the profile (blood group, address and so on) is set up in the next step.
+ * Sending the profile details with the account still works, but it is all or nothing.
+ */
+export const registerSchema = z
+  .object({
+    fullName: text(100, 2),
+    email,
+    password,
+    phone: phone.optional(),
+    dateOfBirth: dateInput.refine(adult, 'You must be at least 18 years old to register as a donor').optional(),
+    gender: z.enum(['MALE', 'FEMALE', 'OTHER', 'PREFER_NOT_TO_SAY']).optional(),
+    bloodGroup: bloodGroup.optional(),
+    city: text(80).optional(),
+    state: text(80).optional(),
+    country: text(80).optional(),
+    address: text(300).optional(),
+    emergencyContact: z
+      .object({ name: text(100).optional(), phone: phone.optional(), relation: text(50).optional() })
+      .optional(),
+    acceptPrivacy: z.literal(true, 'You must accept the privacy policy'),
+    acceptTerms: z.literal(true, 'You must accept the terms and conditions'),
+  })
+  .superRefine((v, ctx) => {
+    const given = PROFILE_FIELDS.filter((k) => v[k] !== undefined);
+    if (given.length === 0 || given.length === PROFILE_FIELDS.length) return;
+    for (const k of PROFILE_FIELDS) if (v[k] === undefined) ctx.addIssue({ code: 'custom', path: [k], message: 'Required' });
+  });
+
+/** Step two: the donor profile, created once after sign-up. */
+export const profileSetupSchema = z.object({
   phone,
-  password,
   dateOfBirth: dateInput.refine(adult, 'You must be at least 18 years old to register as a donor'),
   gender: z.enum(['MALE', 'FEMALE', 'OTHER', 'PREFER_NOT_TO_SAY']).optional(),
   bloodGroup,
@@ -43,11 +72,9 @@ export const registerSchema = z.object({
   state: text(80),
   country: text(80),
   address: text(300),
-  emergencyContact: z
-    .object({ name: text(100).optional(), phone: phone.optional(), relation: text(50).optional() })
-    .optional(),
-  acceptPrivacy: z.literal(true, 'You must accept the privacy policy'),
-  acceptTerms: z.literal(true, 'You must accept the terms and conditions'),
+  emergencyContact: z.object({ name: text(100).optional(), phone: phone.optional(), relation: text(50).optional() }).optional(),
+  isAvailable: z.boolean().default(true),
+  requirementAlerts: z.boolean().default(true),
 });
 
 export const loginSchema = z.object({ email, password: z.string().min(1).max(72) });

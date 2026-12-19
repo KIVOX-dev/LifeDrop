@@ -17,6 +17,12 @@ const userSchema = new Schema(
     deletedAt: { type: Date, index: true },
     lastLoginAt: { type: Date },
     createdBy: { type: Schema.Types.ObjectId, ref: 'User' },
+    /** What the person agreed to when they signed up. Copied onto their profile when it is created. */
+    consent: {
+      privacyAcceptedAt: { type: Date },
+      termsAcceptedAt: { type: Date },
+      version: { type: String },
+    },
   },
   {
     timestamps: true,
