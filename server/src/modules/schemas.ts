@@ -69,6 +69,8 @@ export const profileUpdateSchema = z
   })
   .partial();
 
+export const REQUIREMENT_TYPES = ['WHOLE_BLOOD', 'RED_CELLS', 'PLASMA', 'PLATELETS'] as const;
+
 export const requirementSchema = z.object({
   title: text(150, 3),
   bloodGroup: z.enum([...BLOOD_GROUPS, 'ALL']),
@@ -85,3 +87,16 @@ export const requirementSchema = z.object({
   urgency: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']).default('MEDIUM'),
   lastDateToRespond: dateInput,
 });
+
+/** A member asking for blood. A specific group only, and the deadline must still be ahead. */
+export const userRequirementSchema = requirementSchema
+  .omit({ bloodGroup: true })
+  .extend({
+    bloodGroup: z.enum(BLOOD_GROUPS),
+    requirementType: z.enum(REQUIREMENT_TYPES).default('RED_CELLS'),
+    patientName: text(100).optional(),
+    patientAge: z.coerce.number().int().min(0).max(120).optional(),
+    patientGender: z.enum(['MALE', 'FEMALE', 'OTHER']).optional(),
+    doctorRecommendation: text(500).optional(),
+  })
+  .refine((v) => new Date(v.lastDateToRespond as any).getTime() > Date.now(), { path: ['lastDateToRespond'], message: 'The date needed must be in the future' });

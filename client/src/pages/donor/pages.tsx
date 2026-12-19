@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Award, Bell, CalendarClock, CheckCheck, Droplet, FileUp, FileText, MailWarning, Send, Trophy } from 'lucide-react';
+import { Award, Bell, CalendarClock, CheckCheck, Droplet, FileUp, FileText, HeartHandshake, MailWarning, Plus, Send, ShieldCheck, Trophy } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router-dom';
@@ -7,37 +7,62 @@ import { toast } from 'sonner';
 import { LeaderboardList, Podium, Requirement, RequirementCard } from '@/components/shared/blocks';
 import { ConfirmDialog } from '@/components/ui/dialog';
 import { Column, DataTable, EmptyState, ErrorState, PageHeader, Pagination, StatCard } from '@/components/ui/data';
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Field, Input, Select, Skeleton, StatusBadge, Switch, Textarea } from '@/components/ui/primitives';
+import { BloodBadge, Badge, Button, Card, CardContent, CardHeader, CardTitle, Field, Input, Select, Skeleton, StatusBadge, Switch, Textarea } from '@/components/ui/primitives';
 import { api, del, errorMessage, get, getPaged, patch, post } from '@/lib/api';
 import { useFetch, useSeo } from '@/lib/hooks';
 import { profileSchemaClient } from './profileSchema';
-import { uploadSchema } from '@/lib/schemas';
+import { requestBloodSchema, REQUEST_TYPES, typeLabel, uploadSchema } from '@/lib/schemas';
 import { ALLOWED_UPLOAD, BLOOD_GROUPS, cn, fmtDate, fmtDateTime, MAX_UPLOAD_MB, timeAgo, todayISO } from '@/lib/utils';
 import { useAuth } from '@/store/auth';
 import { z } from 'zod';
 import { passwordRule } from '@/lib/schemas';
 
 /* ------------------------------------ overview ------------------------------------ */
+const REQUEST_NOTE: Record<string, string> = {
+  PENDING_REVIEW: 'Waiting for an administrator. Donors are told once it is approved.',
+  PUBLISHED: 'Live. Matching donors have been told.',
+  CANCELLED: 'You cancelled this request.',
+  CLOSED: 'Closed.',
+};
+
 export function DonorOverview() {
   useSeo('Dashboard');
-  const { user, profile } = useAuth();
+  const { user, profile, setProfile } = useAuth();
   const pts = useFetch(() => get('/points/my-points'), []);
   const donations = useFetch(() => api.get('/donors/donations', { params: { limit: 5 } }).then((r) => r.data.data), []);
-  const reqs = useFetch(() => get<Requirement[]>('/requirements', { limit: 3 }), []);
+  const forMe = useFetch(() => get<Requirement[]>('/requirements', { limit: 3, bloodGroup: profile?.bloodGroup }), [profile?.bloodGroup]);
+  const mine = useFetch(() => getPaged<any>('/requirements/mine', { limit: 3 }), []);
   const notes = useFetch(() => getPaged<any>('/notifications', { limit: 4 }), []);
   const p = pts.data;
   const next = donations.data?.nextReminder;
   const [resending, setResending] = useState(false);
+  const [savingAvail, setSavingAvail] = useState(false);
 
   return (
     <>
-      <PageHeader title={`Hello, ${user?.fullName.split(' ')[0]} 👋`} description="Here's your donor overview." actions={<Button asChild><Link to="/dashboard/upload"><FileUp className="h-4 w-4" /> Upload certificate</Link></Button>} />
+      <PageHeader title={`Hello, ${user?.fullName.split(' ')[0]} 👋`} description="Here's your donor overview."
+        actions={<><Button asChild><Link to="/dashboard/requests"><HeartHandshake className="h-4 w-4" /> Request blood</Link></Button><Button asChild variant="outline"><Link to="/dashboard/upload"><FileUp className="h-4 w-4" /> Upload certificate</Link></Button></>} />
       {!user?.emailVerified && (
         <Card className="mb-6 flex flex-col gap-3 border-amber-200 bg-warning-soft p-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-center gap-2 text-sm font-medium"><MailWarning className="h-5 w-5 shrink-0" /> Verify your email to receive blood requirement alerts.</p>
           <Button size="sm" variant="outline" loading={resending} onClick={async () => { setResending(true); try { await post('/auth/resend-verification'); toast.success('Verification email sent'); } catch (e) { toast.error(errorMessage(e)); } finally { setResending(false); } }}>Resend email</Button>
         </Card>
       )}
+
+      {profile && (
+        <Card className="mb-6 flex items-center justify-between gap-4 p-4 sm:p-5">
+          <div className="flex min-w-0 items-center gap-4">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-primary font-display text-lg text-white">{profile.bloodGroup}</span>
+            <div className="min-w-0">
+              <p className="font-semibold">{profile.isAvailable ? 'You are available to donate' : 'You are paused'}</p>
+              <p className="text-sm text-muted-foreground">{profile.isAvailable ? 'You will be alerted when a request matches your blood group.' : 'You will not receive blood request alerts until you switch this on.'}</p>
+            </div>
+          </div>
+          <Switch aria-label="Available to donate" checked={profile.isAvailable} disabled={savingAvail}
+            onCheckedChange={async (v) => { setSavingAvail(true); try { await patch('/donors/availability', { isAvailable: v }); setProfile({ ...profile, isAvailable: v }); toast.success(v ? 'You are available' : 'Alerts paused'); } catch (e) { toast.error(errorMessage(e)); } finally { setSavingAvail(false); } }} />
+        </Card>
+      )}
+
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard label="Verified donations" value={p?.totalVerifiedDonations ?? 0} icon={<Droplet className="h-5 w-5" />} loading={pts.loading} />
         <StatCard label="Reward points" value={(p?.totalPoints ?? 0).toLocaleString()} icon={<Award className="h-5 w-5" />} tone="warning" loading={pts.loading} hint="100 per verified certificate" />
@@ -46,31 +71,181 @@ export function DonorOverview() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader><CardTitle>Recent donations</CardTitle><Button asChild variant="ghost" size="sm"><Link to="/dashboard/donations">View all</Link></Button></CardHeader>
-          <CardContent>
-            {donations.loading ? <Skeleton className="h-32" /> : !donations.data?.items?.length ? <EmptyState title="No donations yet" description="Upload your first donation certificate to start earning points." action={<Button asChild size="sm"><Link to="/dashboard/upload">Upload certificate</Link></Button>} /> : (
-              <ul className="divide-y">{donations.data.items.map((d: any) => (
-                <li key={d._id} className="flex items-center justify-between gap-3 py-3"><div><p className="font-medium">{d.location}</p><p className="text-xs text-muted-foreground">{fmtDate(d.donationDate)} · {d.bloodGroup}</p></div><StatusBadge status={d.status} /></li>
-              ))}</ul>
-            )}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader><CardTitle>Notifications</CardTitle><Button asChild variant="ghost" size="sm"><Link to="/dashboard/notifications">All</Link></Button></CardHeader>
-          <CardContent>
-            {notes.loading ? <Skeleton className="h-32" /> : !notes.data?.items.length ? <EmptyState title="All caught up" icon={<Bell className="h-6 w-6" />} /> : (
-              <ul className="space-y-3">{notes.data.items.map((n: any) => <li key={n._id} className="text-sm"><p className={cn('font-medium', !n.readAt && 'text-primary')}>{n.title}</p><p className="text-xs text-muted-foreground">{timeAgo(n.createdAt)}</p></li>)}</ul>
-            )}
-          </CardContent>
-        </Card>
+        <div className="space-y-6 lg:col-span-2">
+          <Card>
+            <CardHeader><CardTitle>Needed for your blood group{profile ? ` (${profile.bloodGroup})` : ''}</CardTitle><Button asChild variant="ghost" size="sm"><Link to="/dashboard/requirements">View all</Link></Button></CardHeader>
+            <CardContent>
+              {forMe.loading ? <Skeleton className="h-32" /> : !forMe.data?.length ? <EmptyState title="Nothing open for your group right now" description="You will be notified as soon as a matching request is published." /> : (
+                <ul className="divide-y">{forMe.data.map((r) => (
+                  <li key={r._id}><Link to="/dashboard/requirements" className="flex items-center gap-3 py-3 hover:text-primary">
+                    <BloodBadge group={r.bloodGroup} />
+                    <span className="min-w-0 flex-1"><span className="block truncate font-medium">{r.hospitalName}</span><span className="block truncate text-xs text-muted-foreground">{r.city} · {r.unitsRequired} unit{r.unitsRequired > 1 ? 's' : ''} · respond by {fmtDate(r.lastDateToRespond)}</span></span>
+                    <Badge tone={r.urgency === 'CRITICAL' ? 'danger' : r.urgency === 'HIGH' ? 'warning' : 'neutral'}>{r.urgency}</Badge>
+                  </Link></li>
+                ))}</ul>
+              )}
+              <p className="mt-3 text-xs text-muted-foreground">Compatibility is always confirmed by medical staff.</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader><CardTitle>Recent donations</CardTitle><Button asChild variant="ghost" size="sm"><Link to="/dashboard/donations">View all</Link></Button></CardHeader>
+            <CardContent>
+              {donations.loading ? <Skeleton className="h-32" /> : !donations.data?.items?.length ? <EmptyState title="No donations yet" description="Upload your first donation certificate to start earning points." action={<Button asChild size="sm"><Link to="/dashboard/upload">Upload certificate</Link></Button>} /> : (
+                <ul className="divide-y">{donations.data.items.map((x: any) => (
+                  <li key={x._id} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="truncate font-medium">{x.location}</p><p className="text-xs text-muted-foreground">{fmtDate(x.donationDate)} · {x.bloodGroup}</p></div><StatusBadge status={x.status} /></li>
+                ))}</ul>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+        <div className="space-y-6">
+          <Card>
+            <CardHeader><CardTitle>Your requests</CardTitle><Button asChild variant="ghost" size="sm"><Link to="/dashboard/requests">{mine.data?.items.length ? 'Manage' : 'New'}</Link></Button></CardHeader>
+            <CardContent>
+              {mine.loading ? <Skeleton className="h-24" /> : !mine.data?.items.length ? <EmptyState title="No requests" description="Need blood for someone? Post a request and administrators will review it." icon={<HeartHandshake className="h-6 w-6" />} action={<Button asChild size="sm"><Link to="/dashboard/requests">Request blood</Link></Button>} /> : (
+                <ul className="space-y-3">{mine.data.items.map((r: any) => <li key={r._id} className="text-sm"><div className="flex items-center justify-between gap-2"><span className="truncate font-medium">{r.bloodGroup} · {r.hospitalName}</span><StatusBadge status={r.status} /></div><p className="text-xs text-muted-foreground">{REQUEST_NOTE[r.status] ?? r.rejectionReason ?? ''}</p></li>)}</ul>
+              )}
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader><CardTitle>Notifications</CardTitle><Button asChild variant="ghost" size="sm"><Link to="/dashboard/notifications">All</Link></Button></CardHeader>
+            <CardContent>
+              {notes.loading ? <Skeleton className="h-32" /> : !notes.data?.items.length ? <EmptyState title="All caught up" icon={<Bell className="h-6 w-6" />} /> : (
+                <ul className="space-y-3">{notes.data.items.map((n: any) => <li key={n._id} className="text-sm"><p className={cn('font-medium', !n.readAt && 'text-primary')}>{n.title}</p><p className="text-xs text-muted-foreground">{timeAgo(n.createdAt)}</p></li>)}</ul>
+              )}
+            </CardContent>
+          </Card>
+        </div>
       </div>
+    </>
+  );
+}
 
-      <div className="mt-8">
-        <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-bold">Active blood requirements</h2><Button asChild variant="ghost" size="sm"><Link to="/dashboard/requirements">View all</Link></Button></div>
-        {reqs.loading ? <Skeleton className="h-64" /> : !reqs.data?.length ? <Card><EmptyState title="No open requirements" description="You'll be notified when one matches your blood group." /></Card> : <div className="grid gap-5 md:grid-cols-3">{reqs.data.map((r) => <RequirementCard key={r._id} r={r} loggedIn />)}</div>}
-        {profile && <p className="mt-3 text-xs text-muted-foreground">Your registered blood group is {profile.bloodGroup}. Compatibility is always confirmed by medical staff.</p>}
-      </div>
+/* --------------------------------- request blood --------------------------------- */
+const REJECT_NOTE = (r: any) => (r.status === 'REJECTED' ? `Not approved: ${r.rejectionReason ?? 'no reason given'}` : REQUEST_NOTE[r.status] ?? '');
+
+export function RequestBlood() {
+  useSeo('Request blood');
+  const { user, profile, isAdmin } = useAuth();
+  const [adding, setAdding] = useState(false);
+  const [page, setPage] = useState(1);
+  const [cancelId, setCancelId] = useState<string | null>(null);
+  const list = useFetch(() => getPaged<any>('/requirements/mine', { page, limit: 10 }), [page]);
+  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm({
+    resolver: zodResolver(requestBloodSchema) as any,
+    defaultValues: {
+      requirementType: 'RED_CELLS', urgency: 'MEDIUM', unitsRequired: 1, bloodGroup: '', lastDateToRespond: '', hospitalName: '', address: '', description: '',
+      city: profile?.city ?? '', state: profile?.state ?? 'Tamil Nadu', country: profile?.country ?? 'India',
+      contactPerson: user?.fullName ?? '', contactPhone: profile?.phone ?? '', contactEmail: '', patientName: '', patientAge: '', patientGender: '', doctorRecommendation: '',
+    } as any,
+  });
+  const e = errors as Record<string, { message?: string } | undefined>;
+
+  const onSubmit = handleSubmit(async (v: any) => {
+    try {
+      const body = {
+        ...v,
+        title: `${v.bloodGroup} ${typeLabel(v.requirementType).toLowerCase()} needed at ${v.hospitalName}`.slice(0, 150),
+        lastDateToRespond: new Date(`${v.lastDateToRespond}T23:59:00`).toISOString(),
+        patientAge: v.patientAge === '' || v.patientAge === undefined ? undefined : Number(v.patientAge),
+        patientGender: v.patientGender || undefined,
+        patientName: v.patientName || undefined,
+        doctorRecommendation: v.doctorRecommendation || undefined,
+        contactEmail: v.contactEmail || undefined,
+      };
+      const created = await post('/requirements/request', body);
+      toast.success(created.status === 'PUBLISHED' ? 'Published. Matching donors are being told.' : 'Request submitted. An administrator will review it shortly.');
+      reset();
+      setAdding(false);
+      setPage(1);
+      list.reload();
+    } catch (err) { toast.error(errorMessage(err)); }
+  });
+
+  return (
+    <>
+      <PageHeader title="Request blood" description="Ask Dhaanam to tell matching donors. An administrator reviews every request first." actions={!adding && <Button onClick={() => setAdding(true)}><Plus className="h-4 w-4" /> New request</Button>} />
+
+      {adding && (
+        <Card className="mb-6 p-4 sm:p-6">
+          <form noValidate onSubmit={onSubmit} className="space-y-6">
+            <p className="flex gap-2 rounded-lg bg-accent p-3 text-sm"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />Patient details are optional and private: only you and administrators can see them. Donors never do. Dhaanam does not decide who can donate; the hospital's medical staff always do. In an emergency, call the hospital directly.</p>
+
+            <fieldset className="space-y-4">
+              <legend className="mb-1 text-sm font-semibold text-primary">What is needed</legend>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <Field label="Type" htmlFor="rq-type"><Select id="rq-type" {...register('requirementType')}>{REQUEST_TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select></Field>
+                <Field label="Blood group" htmlFor="rq-bg" error={e.bloodGroup?.message}><Select id="rq-bg" aria-invalid={!!e.bloodGroup} {...register('bloodGroup')}><option value="" disabled>Select…</option>{BLOOD_GROUPS.map((g) => <option key={g}>{g}</option>)}</Select></Field>
+                <Field label="Units needed" htmlFor="rq-units" error={e.unitsRequired?.message}><Input id="rq-units" type="number" min={1} inputMode="numeric" aria-invalid={!!e.unitsRequired} {...register('unitsRequired')} /></Field>
+                <Field label="Urgency" htmlFor="rq-urg"><Select id="rq-urg" {...register('urgency')}><option value="LOW">Low</option><option value="MEDIUM">Medium</option><option value="HIGH">High</option><option value="CRITICAL">Critical</option></Select></Field>
+                <Field label="Needed by" htmlFor="rq-date" error={e.lastDateToRespond?.message}><Input id="rq-date" type="date" min={todayISO()} aria-invalid={!!e.lastDateToRespond} {...register('lastDateToRespond')} /></Field>
+              </div>
+            </fieldset>
+
+            <fieldset className="space-y-4">
+              <legend className="mb-1 text-sm font-semibold text-primary">Hospital</legend>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Hospital / blood bank" htmlFor="rq-hosp" error={e.hospitalName?.message}><Input id="rq-hosp" aria-invalid={!!e.hospitalName} {...register('hospitalName')} /></Field>
+                <Field label="Full address" htmlFor="rq-addr" error={e.address?.message}><Input id="rq-addr" autoComplete="street-address" aria-invalid={!!e.address} {...register('address')} /></Field>
+                <Field label="City" htmlFor="rq-city" error={e.city?.message}><Input id="rq-city" aria-invalid={!!e.city} {...register('city')} /></Field>
+                <Field label="State" htmlFor="rq-state" error={e.state?.message}><Input id="rq-state" aria-invalid={!!e.state} {...register('state')} /></Field>
+                <Field label="Country" htmlFor="rq-country" error={e.country?.message}><Input id="rq-country" aria-invalid={!!e.country} {...register('country')} /></Field>
+              </div>
+            </fieldset>
+
+            <fieldset className="space-y-4">
+              <legend className="mb-1 text-sm font-semibold text-primary">Who should donors contact?</legend>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <Field label="Contact person" htmlFor="rq-cp" error={e.contactPerson?.message}><Input id="rq-cp" aria-invalid={!!e.contactPerson} {...register('contactPerson')} /></Field>
+                <Field label="Contact phone" htmlFor="rq-ph" error={e.contactPhone?.message}><Input id="rq-ph" type="tel" aria-invalid={!!e.contactPhone} {...register('contactPhone')} /></Field>
+                <Field label="Contact email (optional)" htmlFor="rq-em" error={e.contactEmail?.message}><Input id="rq-em" type="email" aria-invalid={!!e.contactEmail} {...register('contactEmail')} /></Field>
+              </div>
+            </fieldset>
+
+            <fieldset className="space-y-4">
+              <legend className="mb-1 text-sm font-semibold text-primary">Patient and doctor (optional, private)</legend>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <Field label="Patient name" htmlFor="rq-pn"><Input id="rq-pn" {...register('patientName')} /></Field>
+                <Field label="Age" htmlFor="rq-pa" error={e.patientAge?.message}><Input id="rq-pa" type="number" min={0} inputMode="numeric" {...register('patientAge')} /></Field>
+                <Field label="Gender" htmlFor="rq-pg"><Select id="rq-pg" {...register('patientGender')}><option value="">Prefer not to say</option><option value="FEMALE">Female</option><option value="MALE">Male</option><option value="OTHER">Other</option></Select></Field>
+              </div>
+              <Field label="Doctor's recommendation (optional)" htmlFor="rq-dr" error={e.doctorRecommendation?.message}><Textarea id="rq-dr" rows={2} {...register('doctorRecommendation')} /></Field>
+            </fieldset>
+
+            <Field label="What should donors know?" htmlFor="rq-desc" error={e.description?.message} hint="Do not include the patient's name here: this text is shown to donors."><Textarea id="rq-desc" rows={3} aria-invalid={!!e.description} {...register('description')} /></Field>
+
+            <div className="flex flex-wrap justify-end gap-3">
+              <Button type="button" variant="outline" onClick={() => { setAdding(false); reset(); }}>Cancel</Button>
+              <Button type="submit" loading={isSubmitting}>{user?.role === 'VOLUNTEER' ? 'Publish request' : 'Submit for review'}</Button>
+            </div>
+          </form>
+        </Card>
+      )}
+
+      <h2 className="mb-3 text-lg font-bold">My requests</h2>
+      {list.loading && !list.data ? <Skeleton className="h-40" /> : list.error ? <ErrorState message={list.error} onRetry={list.reload} /> : !list.data?.items.length ? (
+        <Card><EmptyState title="You have not requested blood yet" description="If you or someone you know needs blood, submit a request. Administrators check it, then tell matching donors." icon={<HeartHandshake className="h-6 w-6" />} action={!adding ? <Button onClick={() => setAdding(true)}>New request</Button> : undefined} /></Card>
+      ) : (
+        <div className="space-y-3">
+          {list.data.items.map((r: any) => (
+            <Card key={r._id} className="p-4 sm:p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-start gap-3"><BloodBadge group={r.bloodGroup} /><div className="min-w-0"><p className="font-semibold">{typeLabel(r.requirementType)} · {r.unitsRequired} unit{r.unitsRequired > 1 ? 's' : ''}</p><p className="truncate text-sm text-muted-foreground">{r.hospitalName}, {r.city}</p></div></div>
+                <StatusBadge status={r.status} />
+              </div>
+              <p className="mt-3 text-sm text-muted-foreground">{REJECT_NOTE(r)}</p>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                <span>Needed by {fmtDate(r.lastDateToRespond)} · requested {timeAgo(r.createdAt)}</span>
+                {(r.status === 'PENDING_REVIEW' || r.status === 'PUBLISHED') && <Button size="sm" variant="outline" onClick={() => setCancelId(r._id)}>Cancel request</Button>}
+              </div>
+            </Card>
+          ))}
+          {list.data.meta.totalPages > 1 && <Card><Pagination page={list.data.meta.page} totalPages={list.data.meta.totalPages} total={list.data.meta.total} onPage={setPage} /></Card>}
+        </div>
+      )}
+      <ConfirmDialog open={!!cancelId} onOpenChange={(o) => !o && setCancelId(null)} destructive title="Cancel this request?" description="Donors will no longer see it. This cannot be undone." confirmLabel="Cancel request"
+        onConfirm={async () => { try { await post(`/requirements/${cancelId}/cancel`); toast.success('Request cancelled'); list.reload(); } catch (err) { toast.error(errorMessage(err)); throw err; } }} />
+      {isAdmin && <p className="mt-4 text-xs text-muted-foreground">Administrators create requirements from the admin panel.</p>}
     </>
   );
 }

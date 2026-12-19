@@ -40,6 +40,6 @@ export const ALLOWED_UPLOAD = ['application/pdf', 'image/jpeg', 'image/png'];
 
 export const statusTone: Record<string, 'success' | 'warning' | 'danger' | 'neutral' | 'info'> = {
   VERIFIED: 'success', APPROVED: 'success', PUBLISHED: 'success', DELIVERED: 'success', SENT: 'info', ACTIVE: 'success',
-  PENDING: 'warning', QUEUED: 'warning', RETRYING: 'warning', DRAFT: 'neutral', SCHEDULED: 'info', SKIPPED: 'neutral',
+  PENDING: 'warning', PENDING_REVIEW: 'warning', QUEUED: 'warning', RETRYING: 'warning', DRAFT: 'neutral', SCHEDULED: 'info', SKIPPED: 'neutral',
   REJECTED: 'danger', FAILED: 'danger', BOUNCED: 'danger', CANCELLED: 'neutral', CLOSED: 'neutral',
 };

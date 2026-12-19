@@ -6,8 +6,11 @@ import { Role } from '../utils/common';
 
 /**
  * Demo accounts, one for every role.
- *   npm run seed:demo             create (or reset) them
- *   npm run seed:demo -- --remove delete them again
+ *   npm run seed:demo                 create (or reset) two ordinary donor accounts
+ *   npm run seed:demo -- --all-roles  also create volunteer, verifier, admin and super admin (local testing only)
+ *   npm run seed:demo -- --remove     delete every demo account again
+ *
+ * The default is donors only, because a live site must never have an administrator with a published password.
  * They use a shared, public password, so this refuses to run in production. Their addresses end in .test (a reserved
  * name that never receives mail) and every email preference is off, so they can never send or receive real email.
  */
@@ -24,6 +27,8 @@ const demo: { role: Role; name: string; local: string; group?: string }[] = [
 ];
 
 async function main() {
+  const everyRole = process.argv.includes('--all-roles');
+  const chosen = everyRole || process.argv.includes('--remove') ? demo : demo.filter((d) => d.role === 'USER');
   if (env.isProd && !process.argv.includes('--i-know-this-is-production')) {
     throw new Error('Refusing to create demo accounts with a public password in production.');
   }
@@ -38,7 +43,7 @@ async function main() {
   } else {
     const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 12);
     const now = new Date();
-    for (const d of demo) {
+    for (const d of chosen) {
       const email = `${d.local}${DOMAIN}`;
       const user = await User.findOneAndUpdate(
         { email },
@@ -60,7 +65,7 @@ async function main() {
       }
     }
     console.log(`Demo accounts ready (password for all: ${DEMO_PASSWORD}):`);
-    for (const d of demo) console.log(`  ${d.role.padEnd(12)} ${d.local}${DOMAIN}`);
+    for (const d of chosen) console.log(`  ${d.role.padEnd(12)} ${d.local}${DOMAIN}`);
   }
   await mongoose.disconnect();
 }

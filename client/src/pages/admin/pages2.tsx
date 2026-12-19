@@ -30,14 +30,14 @@ export function AdminRequirements() {
     { key: 'urg', header: 'Urgency', hideOnMobile: true, cell: (r) => <Badge tone={r.urgency === 'CRITICAL' ? 'danger' : r.urgency === 'HIGH' ? 'warning' : 'neutral'}>{r.urgency}</Badge> },
     { key: 'dl', header: 'Deadline', hideOnMobile: true, cell: (r) => fmtDate(r.lastDateToRespond) },
     { key: 's', header: 'Status', cell: (r) => <StatusBadge status={r.status} /> },
-    { key: 'a', header: '', className: 'text-right', cell: (r) => <Button asChild size="sm" variant="outline"><Link to={`/admin/requirements/${r._id}`}>Manage</Link></Button> },
+    { key: 'a', header: '', className: 'text-right', cell: (r) => <Button asChild size="sm" variant={r.status === 'PENDING_REVIEW' ? 'default' : 'outline'}><Link to={`/admin/requirements/${r._id}`}>{r.status === 'PENDING_REVIEW' ? 'Review' : 'Manage'}</Link></Button> },
   ];
   return (
     <>
       <PageHeader title="Blood requirements" actions={<><CsvButton type="requirements" /><Button asChild><Link to="/admin/requirements/new"><Plus className="h-4 w-4" /> Create requirement</Link></Button></>} />
       <div className="mb-4 flex flex-col gap-3 md:flex-row">
         <SearchInput value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Title, hospital or city" />
-        <Select aria-label="Status" className="md:w-44" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}><option value="">Any status</option><option>DRAFT</option><option>PUBLISHED</option><option>CLOSED</option></Select>
+        <Select aria-label="Status" className="md:w-44" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}><option value="">Any status</option><option>PENDING_REVIEW</option><option>DRAFT</option><option>PUBLISHED</option><option>REJECTED</option><option>CANCELLED</option><option>CLOSED</option></Select>
       </div>
       <DataTable columns={cols} rows={data?.items} loading={loading} error={error} onRetry={reload} meta={data?.meta} onPage={setPage}
         empty={<EmptyState title="No requirements yet" description="Create one, then publish to notify matching donors." action={<Button asChild size="sm"><Link to="/admin/requirements/new">Create requirement</Link></Button>} />} />
@@ -122,7 +122,7 @@ export function AdminRequirementDetail() {
   const [filter, setFilter] = useState('');
   const req = useFetch(() => get(`/requirements/${id}`), [id]);
   const notif = useFetch(() => api.get(`/requirements/${id}/notifications`, { params: { page, limit: 10, ...(filter && { status: filter }) } }).then((r) => ({ ...r.data.data, meta: r.data.meta })), [id, page, filter]);
-  const [dlg, setDlg] = useState<'publish' | 'close' | 'delete' | null>(null);
+  const [dlg, setDlg] = useState<'publish' | 'close' | 'delete' | 'approve' | 'reject' | null>(null);
   const [busy, setBusy] = useState(false);
   const r = req.data;
   if (req.loading && !r) return <Skeleton className="h-96" />;
@@ -141,10 +141,11 @@ export function AdminRequirementDetail() {
     <>
       <PageHeader title={r.title} description={`${r.hospitalName} · ${r.city}, ${r.state}`}
         actions={<>
-          {r.status !== 'CLOSED' && <Button asChild variant="outline"><Link to={`/admin/requirements/${id}/edit`}>Edit</Link></Button>}
+          {r.status === 'PENDING_REVIEW' && <><Button onClick={() => setDlg('approve')}>Approve &amp; notify donors</Button><Button variant="outline" onClick={() => setDlg('reject')}>Reject</Button></>}
+          {!['CLOSED', 'REJECTED', 'CANCELLED'].includes(r.status) && <Button asChild variant="outline"><Link to={`/admin/requirements/${id}/edit`}>Edit</Link></Button>}
           {r.status === 'DRAFT' && <Button onClick={() => setDlg('publish')}>Publish &amp; notify</Button>}
           {r.status === 'PUBLISHED' && <Button variant="outline" onClick={async () => { try { const d = await post(`/requirements/${id}/notifications`); toast.success(`${d.newlyQueued} new email(s) queued`); refresh(); } catch (e) { toast.error(errorMessage(e)); } }}>Notify new donors</Button>}
-          {r.status !== 'CLOSED' && <Button variant="outline" onClick={() => setDlg('close')}>Close</Button>}
+          {['DRAFT', 'PUBLISHED'].includes(r.status) && <Button variant="outline" onClick={() => setDlg('close')}>Close</Button>}
           <Button variant="ghost" className="text-destructive" onClick={() => setDlg('delete')}>Delete</Button>
         </>} />
       <div className="mb-6 grid gap-4 md:grid-cols-5">
@@ -155,6 +156,9 @@ export function AdminRequirementDetail() {
         <StatCard label="Failed" value={st?.failed ?? 0} tone="neutral" loading={notif.loading} hint={st?.skipped ? `${st.skipped} skipped (opted out)` : undefined} />
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-3">
+        {(r.patient || r.doctorRecommendation) && (
+          <Card className="lg:col-span-3"><CardHeader><CardTitle>Patient and doctor (private)</CardTitle></CardHeader><CardContent><dl className="grid gap-3 text-sm sm:grid-cols-4 [overflow-wrap:anywhere]">{[['Patient', r.patient?.name], ['Age', r.patient?.age], ['Gender', r.patient?.gender], ['Doctor recommendation', r.doctorRecommendation]].filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => <div key={k as string}><dt className="text-xs text-muted-foreground">{k}</dt><dd className="font-medium">{String(v)}</dd></div>)}</dl><p className="mt-3 text-xs text-muted-foreground">Only you and the requester can see this. It is never sent to donors or to AI.</p></CardContent></Card>
+        )}
         <Card className="lg:col-span-1"><CardHeader><CardTitle>Details</CardTitle><StatusBadge status={r.status} /></CardHeader><CardContent>
           <dl className="space-y-2 text-sm [overflow-wrap:anywhere]">{[['Blood group', r.bloodGroup === 'ALL' ? 'All donors' : r.bloodGroup], ['Units', r.unitsRequired], ['Urgency', r.urgency], ['Deadline', fmtDate(r.lastDateToRespond)], ['Address', `${r.address}, ${r.city}, ${r.state}, ${r.country}`], ['Contact', `${r.contactPerson} · ${r.contactPhone}`], ['Email', r.contactEmail], ['Published', fmtDateTime(r.publishedAt)]].map(([k, v]) => <div key={k as string}><dt className="text-xs text-muted-foreground">{k as string}</dt><dd className="font-medium">{(v as any) || '—'}</dd></div>)}</dl>
           <p className="mt-4 whitespace-pre-wrap rounded-lg bg-muted/60 p-3 text-sm">{r.description}</p>
@@ -167,6 +171,11 @@ export function AdminRequirementDetail() {
         </div>
       </div>
 
+      <ConfirmDialog open={dlg === 'approve'} onOpenChange={(o) => !o && setDlg(null)} title="Approve this request?" confirmLabel="Approve and notify"
+        description={`This publishes it and emails matching, opted-in ${r.bloodGroup} donors (about ${st?.targetDonors ?? 'all'}). The requester is told. Blood group only chooses who is notified; medical staff decide compatibility.`}
+        onConfirm={async () => { try { const d = await post(`/requirements/${id}/approve`); toast.success(`Approved. ${d.emailsQueued} email(s) queued`); refresh(); } catch (e) { toast.error(errorMessage(e)); throw e; } }} />
+      <ConfirmDialog open={dlg === 'reject'} onOpenChange={(o) => !o && setDlg(null)} title="Reject this request?" destructive askReason reasonLabel="Reason (the requester will see this)" confirmLabel="Reject"
+        onConfirm={async (reason) => { try { await post(`/requirements/${id}/reject`, { reason }); toast.success('Rejected. The requester was told.'); refresh(); } catch (e) { toast.error(errorMessage(e)); throw e; } }} />
       <ConfirmDialog open={dlg === 'publish'} onOpenChange={(o) => !o && setDlg(null)} title="Publish and notify donors?" confirmLabel="Publish"
         description={`This will email about ${st?.targetDonors ?? 'all'} eligible, opted-in ${r.bloodGroup === 'ALL' ? '' : r.bloodGroup + ' '}donors. Blood group is only used to choose who is notified — compatibility is decided by medical staff.`}
         onConfirm={async () => { try { const d = await post(`/requirements/${id}/publish`); toast.success(`Published — ${d.emailsQueued} email(s) queued`); refresh(); } catch (e) { toast.error(errorMessage(e)); throw e; } }} />

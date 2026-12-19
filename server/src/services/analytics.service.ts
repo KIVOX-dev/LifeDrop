@@ -10,7 +10,7 @@ const toMap = (rows: { _id: string; n: number }[]) => Object.fromEntries(rows.ma
 
 export async function dashboardStats() {
   const live = { deletedAt: null };
-  const [totalDonors, activeDonors, verified, pendingCerts, rejectedCerts, activeReqs, points, emails, pendingReminders, deletionRequests] = await Promise.all([
+  const [totalDonors, activeDonors, verified, pendingCerts, rejectedCerts, activeReqs, points, emails, pendingReminders, deletionRequests, pendingRequests] = await Promise.all([
     User.countDocuments({ role: { $in: MEMBER_ROLES }, ...live }),
     User.countDocuments({ role: { $in: MEMBER_ROLES }, isActive: true, ...live }),
     Donation.countDocuments({ status: 'VERIFIED', ...live }),
@@ -21,6 +21,7 @@ export async function dashboardStats() {
     EmailLog.aggregate([{ $group: { _id: '$status', n: { $sum: 1 } } }]),
     Reminder.countDocuments({ status: 'SCHEDULED' }),
     User.countDocuments({ role: { $in: MEMBER_ROLES }, deletionRequestedAt: { $exists: true }, ...live }),
+    BloodRequirement.countDocuments({ status: 'PENDING_REVIEW', ...live }),
   ]);
   const e = toMap(emails as any);
   return {
@@ -33,6 +34,7 @@ export async function dashboardStats() {
     totalPointsAwarded: points[0]?.total ?? 0,
     pendingReminders,
     deletionRequests,
+    pendingRequests,
     emails: {
       total: Object.values(e).reduce((a: number, b) => a + (b as number), 0),
       queued: (e.QUEUED ?? 0) + (e.RETRYING ?? 0),

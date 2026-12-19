@@ -1,4 +1,4 @@
-import { BarChart3, Bell, Bot, ClipboardList, FileCheck2, FileUp, Heart, History, LayoutDashboard, Mail, Megaphone, Settings, ShieldCheck, Timer, Trophy, User as UserIcon, Users, Award, Droplet, ScrollText } from 'lucide-react';
+import { BarChart3, Bell, HeartHandshake, Bot, ClipboardList, FileCheck2, FileUp, Heart, History, LayoutDashboard, Mail, Megaphone, Settings, ShieldCheck, Timer, Trophy, User as UserIcon, Users, Award, Droplet, ScrollText } from 'lucide-react';
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { DashboardShell, ProtectedRoute, PublicLayout } from '@/components/layout/layouts';
@@ -15,6 +15,7 @@ const D = {
   Upload: lazy(() => import('@/pages/donor/pages').then((m) => ({ default: m.UploadCertificate }))),
   Points: lazy(() => import('@/pages/donor/pages').then((m) => ({ default: m.DonorPoints }))),
   Requirements: lazy(() => import('@/pages/donor/pages').then((m) => ({ default: m.DonorRequirements }))),
+  Request: lazy(() => import('@/pages/donor/pages').then((m) => ({ default: m.RequestBlood }))),
   Notifications: lazy(() => import('@/pages/donor/pages').then((m) => ({ default: m.NotificationsPage }))),
   Profile: lazy(() => import('@/pages/donor/pages').then((m) => ({ default: m.ProfilePage }))),
   Leaderboard: lazy(() => import('@/pages/donor/pages').then((m) => ({ default: m.DonorLeaderboard }))),
@@ -45,6 +46,7 @@ const donorNav = [
   { to: '/dashboard/upload', label: 'Upload certificate', short: 'Upload', icon: <FileUp /> },
   { to: '/dashboard/points', label: 'Points & rank', short: 'Points', icon: <Award /> },
   { to: '/dashboard/requirements', label: 'Blood requirements', icon: <Droplet /> },
+  { to: '/dashboard/requests', label: 'Request blood', icon: <HeartHandshake /> },
   { to: '/dashboard/notifications', label: 'Notifications', icon: <Bell /> },
   { to: '/dashboard/assistant', label: 'Help assistant', icon: <Bot /> },
   { to: '/dashboard/profile', label: 'Profile & privacy', icon: <UserIcon /> },
@@ -99,6 +101,7 @@ export default function App() {
             <Route path="upload" element={<D.Upload />} />
             <Route path="points" element={<D.Points />} />
             <Route path="requirements" element={<D.Requirements />} />
+            <Route path="requests" element={<D.Request />} />
             <Route path="notifications" element={<D.Notifications />} />
             <Route path="leaderboard" element={<D.Leaderboard />} />
             <Route path="assistant" element={<D.Assistant />} />

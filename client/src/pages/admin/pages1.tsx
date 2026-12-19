@@ -24,6 +24,12 @@ export function AdminDashboard() {
     <>
       <PageHeader title="Dashboard" description="Platform overview" actions={<Button asChild><Link to="/admin/certificates">Review certificates {s?.pendingCertificates ? <Badge tone="warning" className="ml-1">{s.pendingCertificates}</Badge> : null}</Link></Button>} />
       {stats.error && <ErrorState message={stats.error} onRetry={stats.reload} />}
+      {!!s?.pendingRequests && (
+        <Card className="mb-4 flex flex-col gap-3 border-primary/30 bg-accent p-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="flex items-center gap-2 text-sm font-medium"><Megaphone className="h-5 w-5 shrink-0 text-primary" /><span><strong>{s.pendingRequests}</strong> blood request{s.pendingRequests > 1 ? 's' : ''} waiting for review. Donors are only told after you approve.</span></p>
+          <Button asChild size="sm"><Link to="/admin/requirements?status=PENDING_REVIEW">Review now</Link></Button>
+        </Card>
+      )}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard label="Registered donors" value={fmtNumber(s?.totalDonors)} icon={<Users className="h-5 w-5" />} loading={l} />
         <StatCard label="Active donors" value={fmtNumber(s?.activeDonors)} icon={<Heart className="h-5 w-5" />} tone="success" loading={l} />

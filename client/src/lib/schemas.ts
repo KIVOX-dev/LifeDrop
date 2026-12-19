@@ -69,3 +69,30 @@ export const requirementSchema = z.object({
   urgency: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']),
   lastDateToRespond: z.string().min(1, 'Deadline is required'),
 });
+
+export const REQUEST_TYPES = [['RED_CELLS', 'Red blood cells'], ['WHOLE_BLOOD', 'Whole blood'], ['PLASMA', 'Plasma'], ['PLATELETS', 'Platelets']] as const;
+export const typeLabel = (t?: string) => REQUEST_TYPES.find(([k]) => k === t)?.[1] ?? 'Blood';
+
+/** A member asking for blood. The date is a plain day; the page turns it into the end of that day. */
+export const requestBloodSchema = z.object({
+  requirementType: z.enum(['RED_CELLS', 'WHOLE_BLOOD', 'PLASMA', 'PLATELETS']),
+  bloodGroup: z.enum(BLOOD_GROUPS, { message: 'Select the blood group needed' }),
+  unitsRequired: z.coerce.number().int().min(1, 'At least 1 unit').max(20, 'Ask the hospital about larger needs'),
+  urgency: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']),
+  lastDateToRespond: z.string().min(1, 'Choose the date it is needed by').refine((v) => v >= new Date().toISOString().slice(0, 10), 'The date cannot be in the past'),
+  hospitalName: z.string().trim().min(2, 'Hospital or blood bank is required').max(150),
+  address: z.string().trim().min(3, 'Address is required').max(300),
+  city: z.string().trim().min(1, 'City is required').max(80),
+  state: z.string().trim().min(1, 'State is required').max(80),
+  country: z.string().trim().min(1, 'Country is required').max(80),
+  contactPerson: z.string().trim().min(2, 'Contact person is required').max(100),
+  contactPhone: phone,
+  contactEmail: z.union([z.string().trim().email('Enter a valid email'), z.literal('')]).optional(),
+  description: z.string().trim().min(10, 'Add at least 10 characters').max(2000),
+  patientName: z.string().trim().max(100).optional(),
+  // A blank box means 'not given', never age 0.
+  patientAge: z.preprocess((v) => (v === '' || v === null ? undefined : v), z.coerce.number().int().min(0, 'Enter a valid age').max(120, 'Enter a valid age').optional()),
+  patientGender: z.enum(['', 'MALE', 'FEMALE', 'OTHER']).optional(),
+  doctorRecommendation: z.string().trim().max(500).optional(),
+});
+export type RequestBloodForm = z.input<typeof requestBloodSchema>;

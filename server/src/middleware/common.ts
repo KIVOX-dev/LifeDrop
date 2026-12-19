@@ -64,6 +64,7 @@ export const authLimiter = limiter(15 * 60_000, 20, 'Too many authentication att
 /** Session restore runs on every page load, so it gets a far higher ceiling than login/register. */
 export const refreshLimiter = limiter(15 * 60_000, 300, 'Too many session refreshes. Please wait a moment.');
 export const sensitiveLimiter = limiter(60 * 60_000, 10, 'Too many requests. Try again later.');
+export const requestLimiter = limiter(24 * 3600_000, 5, 'You can submit up to 5 blood requests a day. Please contact the hospital directly if it is urgent.', true);
 export const aiLimiter = limiter(60_000, 15, 'AI request limit reached. Please wait a minute.', true);
 export const uploadLimiter = limiter(60 * 60_000, 30, 'Upload limit reached. Try again later.', true);
 

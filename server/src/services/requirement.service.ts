@@ -13,8 +13,9 @@ const BATCH = 500;
  * (and non-essential email) + matching blood group (unless the requirement targets ALL).
  * NOTE: blood group matching is a notification filter only - it is NOT a medical compatibility decision.
  */
-function profileFilter(bloodGroup: string): Record<string, unknown> {
+function profileFilter(bloodGroup: string, exclude?: unknown): Record<string, unknown> {
   return {
+    ...(exclude ? { user: { $ne: exclude } } : {}),
     isAvailable: true,
     'preferences.nonEssentialEmails': { $ne: false },
     'preferences.requirementAlerts': { $ne: false },
@@ -22,8 +23,9 @@ function profileFilter(bloodGroup: string): Record<string, unknown> {
   };
 }
 
-async function* eligibleDonors(bloodGroup: string) {
-  const cursor = DonorProfile.find(profileFilter(bloodGroup) as any).select('user').lean().cursor({ batchSize: BATCH });
+/** `exclude`: the person who asked for the blood is never alerted about their own request. */
+async function* eligibleDonors(bloodGroup: string, exclude?: unknown) {
+  const cursor = DonorProfile.find(profileFilter(bloodGroup, exclude) as any).select('user').lean().cursor({ batchSize: BATCH });
   let ids: Types.ObjectId[] = [];
   const flush = async () => {
     const users = await User.find({ _id: { $in: ids }, role: { $in: MEMBER_ROLES }, isActive: true, emailVerified: true, deletedAt: null }).select('email fullName').lean();
@@ -50,7 +52,7 @@ export async function dispatchRequirement(requirementId: string) {
   const r = reqDoc.toObject();
   let newlyQueued = 0;
 
-  for await (const donors of eligibleDonors(r.bloodGroup)) {
+  for await (const donors of eligibleDonors(r.bloodGroup, r.createdBy)) {
     await RequirementNotification.bulkWrite(
       donors.map((d) => ({
         updateOne: { filter: { requirement: r._id, donor: d._id }, update: { $setOnInsert: { status: 'QUEUED' } }, upsert: true },
@@ -120,14 +122,14 @@ export async function dispatchRequirement(requirementId: string) {
   return { newlyQueued };
 }
 
-export async function publishRequirement(id: string) {
+export async function publishRequirement(id: string, from: string[] = ['DRAFT'], extra: Record<string, unknown> = {}) {
   const r = await BloodRequirement.findOne({ _id: id, deletedAt: null });
   if (!r) throw ApiError.notFound('Requirement not found');
-  if (r.status === 'CLOSED') throw ApiError.conflict('A closed requirement cannot be published again');
+  if (['CLOSED', 'CANCELLED', 'REJECTED'].includes(r.status as string)) throw ApiError.conflict('A closed, cancelled or rejected requirement cannot be published');
   if (r.lastDateToRespond.getTime() < Date.now()) throw ApiError.badRequest('The response deadline has already passed');
-  // Atomic DRAFT -> PUBLISHED so concurrent publish clicks dispatch only once.
-  const claimed = await BloodRequirement.findOneAndUpdate({ _id: id, status: 'DRAFT' }, { status: 'PUBLISHED', publishedAt: new Date() }, { returnDocument: 'after' });
-  if (!claimed) throw ApiError.conflict('This requirement is already published');
+  // Atomic move to PUBLISHED so concurrent clicks dispatch only once.
+  const claimed = await BloodRequirement.findOneAndUpdate({ _id: id, status: { $in: from } } as any, { status: 'PUBLISHED', publishedAt: new Date(), ...extra } as any, { returnDocument: 'after' });
+  if (!claimed) throw ApiError.conflict(from.includes('PENDING_REVIEW') ? 'This request was already reviewed' : 'This requirement is already published');
   const { newlyQueued } = await dispatchRequirement(id);
   return { requirement: claimed, newlyQueued };
 }
