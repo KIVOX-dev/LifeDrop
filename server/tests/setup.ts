@@ -26,6 +26,7 @@ vi.mock('../src/services/queue', () => ({
   getConnection: vi.fn(),
   getQueue: vi.fn(),
   enqueueEmailJob: vi.fn(async () => undefined),
+  setInlineEmailSender: vi.fn(),
   scheduleReminderJob: vi.fn(async () => undefined),
   removeReminderJob: vi.fn(async () => undefined),
   reminderJobExists: vi.fn(async () => true),

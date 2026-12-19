@@ -36,7 +36,8 @@ const schema = z.object({
   GROQ_API_KEY: z.string().optional(),
   GROQ_MODEL: z.string().default('llama-3.1-8b-instant'),
 
-  QUEUE_REDIS_URL: z.string().default('redis://localhost:6379'),
+  /** Optional. Set it to run email and reminders through Redis; leave it empty to run them inside the API itself. */
+  QUEUE_REDIS_URL: z.string().optional(),
   RUN_WORKERS: z.enum(['true', 'false']).default('true'),
   APP_TIMEZONE: z.string().default('Asia/Kolkata'),
 
@@ -67,11 +68,25 @@ if (e.NODE_ENV === 'production') {
   }
 }
 
+// A Redis address copied from docker-compose or a laptop (host "redis" or "localhost") cannot work on Render.
+// Ignore it there instead of retrying forever, and say so in the log.
+const dockerOnlyRedis = /^rediss?:\/\/(?:[^@/]*@)?(?:redis|localhost|127\.0\.0\.1)(?::\d+)?(?:\/|$)/i;
+let queueRedisUrl = e.QUEUE_REDIS_URL?.trim() || undefined;
+let queueNote: string | undefined;
+if (queueRedisUrl && process.env.RENDER === 'true' && dockerOnlyRedis.test(queueRedisUrl)) {
+  queueNote = 'QUEUE_REDIS_URL points at a docker-compose or local host, which does not exist on Render. Ignoring it and running the queue inside the API. Link a Render Key Value instead, or remove the variable.';
+  queueRedisUrl = undefined;
+}
+
 const groqKeys = [...new Set(`${e.GROQ_API_KEYS ?? ''},${e.GROQ_API_KEY ?? ''}`.split(/[\s,;]+/).filter((k) => k && !placeholder(k)))].slice(0, 10);
 
 export const env = {
   ...e,
   groqKeys,
+  queueRedisUrl,
+  /** 'redis': BullMQ on Redis. 'inline': jobs run inside this process and MongoDB is the only store. */
+  queueMode: (queueRedisUrl ? 'redis' : 'inline') as 'redis' | 'inline',
+  queueNote,
   serveClient: e.SERVE_CLIENT ? e.SERVE_CLIENT === 'true' : e.NODE_ENV === 'production',
   isProd: e.NODE_ENV === 'production',
   isTest: e.NODE_ENV === 'test',

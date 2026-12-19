@@ -4,7 +4,7 @@ import { DonorProfile, EmailLog, RequirementNotification } from '../models';
 import { EmailTemplate } from '../models/EmailLog';
 import { logger } from '../utils/logger';
 import { renderTemplate } from './email.templates';
-import { enqueueEmailJob } from './queue';
+import { EMAIL_ATTEMPTS, enqueueEmailJob, setInlineEmailSender } from './queue';
 
 const BREVO_URL = 'https://api.brevo.com/v3/smtp/email';
 
@@ -202,6 +202,12 @@ export async function applyBrevoEvent(evt: { event?: string; 'message-id'?: stri
 }
 
 /** Re-queue logs that never made it onto the queue (Redis outage / restart). */
+// Without Redis the API sends queued emails itself (see queue.ts). It works out whether this is the last attempt.
+setInlineEmailSender(async (id) => {
+  const log = await EmailLog.findById(id).select('attempts');
+  if (log) await processEmailLog(id, (log.attempts ?? 0) + 1 >= EMAIL_ATTEMPTS);
+});
+
 export async function requeueStaleEmails(olderThanMs = 10 * 60_000) {
   const stale = await EmailLog.find({
     status: { $in: ['QUEUED', 'RETRYING'] },

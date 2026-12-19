@@ -38,7 +38,7 @@ export function DonorOverview() {
           <Button size="sm" variant="outline" loading={resending} onClick={async () => { setResending(true); try { await post('/auth/resend-verification'); toast.success('Verification email sent'); } catch (e) { toast.error(errorMessage(e)); } finally { setResending(false); } }}>Resend email</Button>
         </Card>
       )}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard label="Verified donations" value={p?.totalVerifiedDonations ?? 0} icon={<Droplet className="h-5 w-5" />} loading={pts.loading} />
         <StatCard label="Reward points" value={(p?.totalPoints ?? 0).toLocaleString()} icon={<Award className="h-5 w-5" />} tone="warning" loading={pts.loading} hint="100 per verified certificate" />
         <StatCard label="Leaderboard rank" value={p?.rank ? `#${p.rank}` : '—'} icon={<Trophy className="h-5 w-5" />} tone="success" loading={pts.loading} hint={p?.rank ? undefined : 'Earn points to be ranked'} />
@@ -189,7 +189,7 @@ export function DonorPoints() {
   return (
     <>
       <PageHeader title="Points & rank" description="You receive exactly 100 points for each approved certificate." actions={<Button asChild variant="outline"><Link to="/dashboard/leaderboard">View leaderboard</Link></Button>} />
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
         <StatCard label="Total points" value={(pts.data?.totalPoints ?? 0).toLocaleString()} icon={<Award className="h-5 w-5" />} tone="warning" loading={pts.loading} />
         <StatCard label="Verified donations" value={pts.data?.totalVerifiedDonations ?? 0} icon={<Droplet className="h-5 w-5" />} loading={pts.loading} />
         <StatCard label="Current rank" value={pts.data?.rank ? `#${pts.data.rank}` : '—'} icon={<Trophy className="h-5 w-5" />} tone="success" loading={pts.loading} />

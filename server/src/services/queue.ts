@@ -17,10 +17,26 @@ export const QUEUE_NAMES = {
 let connection: IORedis | null = null;
 const queues = new Map<string, Queue>();
 
+const inline = () => env.queueMode === 'inline';
+
 export const getConnection = () => {
+  if (!env.queueRedisUrl) throw new Error('Redis is not configured (QUEUE_REDIS_URL)');
   if (!connection) {
-    connection = new IORedis(env.QUEUE_REDIS_URL, { maxRetriesPerRequest: null, enableReadyCheck: true });
-    connection.on('error', (err) => logger.error({ err: err.message }, 'redis error'));
+    connection = new IORedis(env.queueRedisUrl, {
+      maxRetriesPerRequest: null,
+      enableReadyCheck: true,
+      // Back off up to 30 seconds between attempts instead of hammering an unreachable server.
+      retryStrategy: (times) => Math.min(times * 1_000, 30_000),
+    });
+    // One line per half minute, not one per retry.
+    let lastLogged = 0;
+    let suppressed = 0;
+    connection.on('error', (err) => {
+      if (Date.now() - lastLogged < 30_000) { suppressed++; return; }
+      logger.error({ err: err.message, suppressedSinceLast: suppressed }, 'redis error');
+      lastLogged = Date.now();
+      suppressed = 0;
+    });
   }
   return connection;
 };
@@ -45,7 +61,35 @@ const bounded = <T>(work: Promise<T>, what: string): Promise<T> =>
 
 export const EMAIL_ATTEMPTS = 5;
 
+/**
+ * Inline mode (no Redis): send in the background of this process. If it fails, the email stays QUEUED/RETRYING in
+ * MongoDB and the maintenance sweep tries again, so nothing is lost on a restart either.
+ */
+type InlineSender = (emailLogId: string) => Promise<unknown>;
+let inlineSender: InlineSender | null = null;
+/** The email service registers how to send one email, so this module never imports it (no circular import). */
+export const setInlineEmailSender = (fn: InlineSender) => { inlineSender = fn; };
+
+// Redis queues de-duplicate by job id; inline mode does the same with the ids currently being sent.
+const sending = new Set<string>();
+
+async function sendInline(emailLogId: string) {
+  if (sending.has(emailLogId)) return;
+  sending.add(emailLogId);
+  try {
+    await inlineSender?.(emailLogId);
+  } catch (err: any) {
+    logger.warn({ err: err.message, emailLogId }, 'inline email attempt failed; the sweep will retry');
+  } finally {
+    sending.delete(emailLogId);
+  }
+}
+
 export async function enqueueEmailJob(emailLogId: string) {
+  if (inline()) {
+    setImmediate(() => void sendInline(emailLogId));
+    return;
+  }
   await bounded(getQueue(QUEUE_NAMES.email).add(
     'send',
     { emailLogId },
@@ -63,6 +107,7 @@ export async function enqueueEmailJob(emailLogId: string) {
 const reminderJobId = (id: string) => `reminder-${id}`;
 
 export async function scheduleReminderJob(reminderId: string, runAt: Date) {
+  if (inline()) return; // reminders are stored in MongoDB and the sweep sends the ones that are due
   const q = getQueue(QUEUE_NAMES.reminders);
   await removeReminderJob(reminderId);
   await bounded(q.add(
@@ -80,11 +125,13 @@ export async function scheduleReminderJob(reminderId: string, runAt: Date) {
 }
 
 export async function removeReminderJob(reminderId: string) {
+  if (inline()) return;
   const job = await bounded(getQueue(QUEUE_NAMES.reminders).getJob(reminderJobId(reminderId)), 'reminder');
   if (job) await job.remove().catch(() => undefined);
 }
 
 export async function reminderJobExists(reminderId: string) {
+  if (inline()) return true; // nothing to repair: there is no separate queue
   return !!(await getQueue(QUEUE_NAMES.reminders).getJob(reminderJobId(reminderId)));
 }
 

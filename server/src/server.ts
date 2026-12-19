@@ -14,7 +14,8 @@ async function main() {
   await mongoose.syncIndexes();
   logger.info('MongoDB connected');
   await runMigrations();
-  logger.info({ integrations: { ...env.integrations, groqKeys: env.groqKeys.length }, serveClient: env.serveClient, workers: env.RUN_WORKERS === 'true' }, 'configuration');
+  logger.info({ integrations: { ...env.integrations, groqKeys: env.groqKeys.length }, serveClient: env.serveClient, workers: env.RUN_WORKERS === 'true', queue: env.queueMode }, 'configuration');
+  if (env.queueNote) logger.warn(env.queueNote);
   if (env.isProd) {
     if (!env.integrations.brevo) logger.warn('Brevo is not configured (BREVO_API_KEY / BREVO_SENDER_EMAIL): no emails will be sent');
     if (!env.integrations.b2) logger.warn('Backblaze B2 is not configured: certificate uploads will fail');

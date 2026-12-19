@@ -1,4 +1,5 @@
 import { Job, UnrecoverableError, Worker } from 'bullmq';
+import { env } from './config/env';
 import { BloodRequirement, EmailLog, Reminder } from './models';
 import { EMAIL_ATTEMPTS, getConnection, getQueue, QUEUE_NAMES, reminderJobExists, scheduleReminderJob } from './services/queue';
 import { PermanentEmailError, processEmailLog, requeueStaleEmails } from './services/email.service';
@@ -9,7 +10,18 @@ import { logger } from './utils/logger';
 const workers: Worker[] = [];
 
 /** Background processors: email delivery, reminders and a self-healing maintenance sweep. */
+let inlineTimer: NodeJS.Timeout | null = null;
+const INLINE_SWEEP_MS = 5 * 60_000;
+
 export async function startWorkers() {
+  if (env.queueMode === 'inline') {
+    // No Redis: the sweep does the whole job. It sends due reminders and retries emails that are still waiting.
+    maintenanceSweep().catch((e) => logger.error({ err: e.message }, 'initial sweep failed'));
+    inlineTimer = setInterval(() => maintenanceSweep().catch((e) => logger.error({ err: e.message }, 'sweep failed')), INLINE_SWEEP_MS);
+    inlineTimer.unref();
+    logger.info({ everyMinutes: INLINE_SWEEP_MS / 60_000 }, 'background jobs running inside the API (no Redis)');
+    return;
+  }
   const connection = getConnection();
 
   workers.push(
@@ -67,6 +79,7 @@ export async function maintenanceSweep() {
 }
 
 export async function stopWorkers() {
+  if (inlineTimer) { clearInterval(inlineTimer); inlineTimer = null; }
   await Promise.all(workers.map((w) => w.close()));
   workers.length = 0;
 }

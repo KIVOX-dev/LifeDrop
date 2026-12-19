@@ -71,6 +71,13 @@ The Render address also opens the full site (the API serves it too); use it to c
 4. **Send a test**: register a new donor and confirm the verification email arrives.
 5. **Check the database role migration** ran: the log shows `migrated DONOR accounts to USER` once if you had older accounts.
 
+## Redis is optional
+
+* **With Key Value linked** (the blueprint does this): emails and reminders go through a Redis queue, which is the sturdier setup.
+* **Without Redis** (`QUEUE_REDIS_URL` empty): the API sends emails itself and a sweep every 5 minutes sends due reminders and retries any email that failed. MongoDB is the only store, so nothing is lost on a restart. This is fine for a small deployment and for the free plan.
+
+The `configuration` log line shows which one is active (`"queue":"redis"` or `"queue":"inline"`).
+
 ## How the Groq key fail-over works
 
 Every AI request starts at the next key in turn, so load is spread across all of them. If Groq rate-limits a key (429)
@@ -112,6 +119,7 @@ docker run --rm -p 10000:10000 -e PORT=10000 --env-file .env dhaanam
 
 | Symptom | Likely cause |
 |---|---|
+| Log floods with `getaddrinfo ENOTFOUND redis` | `QUEUE_REDIS_URL` was copied from your local `.env` (`redis://redis:6379` only exists in docker-compose). In Render → *Environment*, **delete it**, or set it to the Key Value store's *Internal* address. With the current code, Render ignores a docker-only address and runs emails and reminders inside the API, so the flood stops either way. |
 | Deploy fails at `npm ci` or the build | Check the build log; the client build also type-checks, so a TypeScript error stops it. |
 | Log says `Invalid environment configuration` | A required value is missing: `MONGODB_URI`, or a JWT secret shorter than 32 characters. |
 | `querySrv` / `MongoServerSelectionError` | Atlas *Network Access* does not allow Render, or the URI has a wrong password or database name. |
